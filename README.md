@@ -1,15 +1,5 @@
 # hono-telescope
 
-[![hono-telescope MCP server](https://glama.ai/mcp/servers/Jubstaaa/hono-telescope/badges/score.svg)](https://glama.ai/mcp/servers/Jubstaaa/hono-telescope)
-[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/jubstaaa/standup-mr)
-[![npm version](https://badge.fury.io/js/hono-telescope.svg)](https://badge.fury.io/js/hono-telescope)
-[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
-[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
-[![Bun](https://img.shields.io/badge/Bun-Ready-black.svg)](https://bun.sh/)
-[![Node.js](https://img.shields.io/badge/Node.js->=22-green.svg)](https://nodejs.org/)
-[![GitHub stars](https://img.shields.io/github/stars/jubstaaa/hono-telescope?style=social)](https://github.com/jubstaaa/hono-telescope)
-[![GitHub watchers](https://img.shields.io/github/watchers/jubstaaa/hono-telescope?style=social)](https://github.com/jubstaaa/hono-telescope)
-
 A debugging tool for Hono applications, inspired by Laravel Telescope: a dashboard that shows
 you every request with the logs, queries, exceptions and outgoing calls that happened inside it.
 
@@ -22,34 +12,17 @@ Zero runtime dependencies. Works on Node.js and Bun.
 
 ![The Telescope dashboard: a request list, one request with the queries it ran, the failed query marked with the driver's own error, and an exception with its stack trace](https://raw.githubusercontent.com/jubstaaa/hono-telescope/main/.github/telescope.gif)
 
----
+[![hono-telescope MCP server](https://glama.ai/mcp/servers/Jubstaaa/hono-telescope/badges/score.svg)](https://glama.ai/mcp/servers/Jubstaaa/hono-telescope)
+[![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/jubstaaa/standup-mr)
+[![npm version](https://badge.fury.io/js/hono-telescope.svg)](https://badge.fury.io/js/hono-telescope)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](https://opensource.org/licenses/MIT)
+[![TypeScript](https://img.shields.io/badge/TypeScript-Ready-blue.svg)](https://www.typescriptlang.org/)
+[![Bun](https://img.shields.io/badge/Bun-Ready-black.svg)](https://bun.sh/)
+[![Node.js](https://img.shields.io/badge/Node.js->=22-green.svg)](https://nodejs.org/)
+[![GitHub stars](https://img.shields.io/github/stars/jubstaaa/hono-telescope?style=social)](https://github.com/jubstaaa/hono-telescope)
+[![GitHub watchers](https://img.shields.io/github/watchers/jubstaaa/hono-telescope?style=social)](https://github.com/jubstaaa/hono-telescope)
 
-## 🌐 Live Demo
-
-A hosted instance of [the example app](./src/example/index.ts), deployed from `main`. No installation needed.
-
-**[📊 Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
-
-Hit a few endpoints and watch the entries appear:
-
-```bash
-BASE=https://hono-telescope.ilkerbalcilar.com
-
-curl $BASE/api/users                # incoming request + Bun SQLite queries
-curl -X POST $BASE/api/import-users # outgoing fetch to JSONPlaceholder, plus inserts
-curl -X POST $BASE/api/webhook      # outgoing POST whose payload is recorded, `token` redacted
-curl -X POST $BASE/api/db-error     # UNIQUE violation, recorded as a failed query; 409, no exception
-curl $BASE/api/mixed-clients-test   # the fetch call is captured, the axios call is not
-curl $BASE/api/slow                 # 2s handler, to see the duration column
-curl $BASE/api/error                # exception recorded as a child of its request
-```
-
-The demo runs with `memoryStorage({ maxEntries: 500 })` and no dashboard auth, so entries are
-public, capped at 500 and gone on restart. Don't send anything you wouldn't publish.
-
----
-
-## ✨ Features
+## Features
 
 **Currently Available:**
 
@@ -77,7 +50,9 @@ public, capped at 500 and gone on restart. Don't send anything you wouldn't publ
 - 🧩 **Plugin System** - Extensible plugin architecture for custom integrations
 - 🔄 **Data Persistence** - Optional database storage for long-term monitoring
 
-## 📦 Installation
+## Getting started
+
+### Installation
 
 ```bash
 # Using npm
@@ -93,7 +68,7 @@ pnpm add hono-telescope
 bun add hono-telescope
 ```
 
-## Quick Start
+### Quick start
 
 ```typescript
 import { Hono } from 'hono'
@@ -113,6 +88,31 @@ export default app
 Visit `/telescope`. Telescope is on by default outside production and off inside it.
 
 > 📋 **Complete Example**: See [src/example/index.ts](./src/example/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
+
+## Live demo
+
+A hosted instance of [the example app](./src/example/index.ts), deployed from `main`. No installation needed.
+
+**[📊 Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
+
+Hit a few endpoints and watch the entries appear:
+
+```bash
+BASE=https://hono-telescope.ilkerbalcilar.com
+
+curl $BASE/api/users                # incoming request + Bun SQLite queries
+curl -X POST $BASE/api/import-users # outgoing fetch to JSONPlaceholder, plus inserts
+curl -X POST $BASE/api/webhook      # outgoing POST whose payload is recorded, `token` redacted
+curl -X POST $BASE/api/db-error     # UNIQUE violation, recorded as a failed query; 409, no exception
+curl $BASE/api/mixed-clients-test   # the fetch call is captured, the axios call is not
+curl $BASE/api/slow                 # 2s handler, to see the duration column
+curl $BASE/api/error                # exception recorded as a child of its request
+```
+
+The demo runs with `memoryStorage({ maxEntries: 500 })` and no dashboard auth, so entries are
+public, capped at 500 and gone on restart. Don't send anything you wouldn't publish.
+
+---
 
 ## MCP Server
 
@@ -393,7 +393,7 @@ app.route('/telescope', telescope.dashboard())
 
 ## Development
 
-### Getting Started
+### Install and build
 
 First, install dependencies:
 
