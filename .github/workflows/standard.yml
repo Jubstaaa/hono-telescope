@@ -10,7 +10,7 @@ jobs:
     doctor:
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/doctor.yml@fc838276e9a31bd2d7726ad0d2b1f6df8e62b1a8 # v2.4.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/doctor.yml@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
     title:
         permissions: {}
-        uses: Jubstaaa/deploy-actions/.github/workflows/pr-title.yml@fc838276e9a31bd2d7726ad0d2b1f6df8e62b1a8 # v2.4.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/pr-title.yml@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
