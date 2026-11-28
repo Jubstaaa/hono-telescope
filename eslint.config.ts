@@ -22,6 +22,7 @@ export default defineConfig([
             '@typescript-eslint/no-unsafe-assignment': 'off',
             '@typescript-eslint/no-unsafe-member-access': 'off',
             '@typescript-eslint/require-await': 'off',
+            'depend/ban-dependencies': ['error', { allowed: ['axios'] }],
             'no-console': 'off',
         },
     },
