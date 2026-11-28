@@ -12,7 +12,12 @@ concurrency:
     cancel-in-progress: true
 
 jobs:
-    check:
+    gate:
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
+        with:
+            build: false
+
+    dist:
         runs-on: ubuntu-latest
         timeout-minutes: 15
         steps:
@@ -26,13 +31,15 @@ jobs:
               with:
                   node-version: 22
             - run: bun install --frozen-lockfile
-            - run: bun run build:dashboard
-            - run: bun run build:version
-            - run: bun run format:check
-            - run: bun run lint
-            - run: bun run typecheck
-            - run: bun run test
-            - run: bun run audit
             - run: bun run publishBuild
-            - name: actionlint
-              run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+
+    check:
+        needs: [gate, dist]
+        if: ${{ !cancelled() }}
+        runs-on: ubuntu-latest
+        timeout-minutes: 2
+        steps:
+            - env:
+                  GATE_RESULT: ${{ needs.gate.result }}
+                  DIST_RESULT: ${{ needs.dist.result }}
+              run: test "$GATE_RESULT" = success && test "$DIST_RESULT" = success
