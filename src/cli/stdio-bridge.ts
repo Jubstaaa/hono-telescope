@@ -51,7 +51,7 @@ export async function runStdioBridge(io: StdioBridgeIo): Promise<void> {
         void task.finally(() => inFlight.delete(task))
     }
 
-    await Promise.all([...inFlight])
+    await Promise.all(inFlight)
 }
 
 function fail(io: StdioBridgeIo, line: string, message: string): void {

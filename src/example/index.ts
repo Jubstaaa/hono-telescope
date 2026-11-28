@@ -91,7 +91,7 @@ app.get('/api/users/:id', async c => {
     try {
         const id = parseInt(c.req.param('id'))
 
-        if (isNaN(id)) {
+        if (Number.isNaN(id)) {
             return c.json(
                 {
                     error: 'Invalid user ID',
@@ -191,7 +191,7 @@ app.put('/api/users/:id', async c => {
         const id = parseInt(c.req.param('id'))
         const body = await c.req.json<Partial<User>>()
 
-        if (isNaN(id)) {
+        if (Number.isNaN(id)) {
             return c.json(
                 {
                     error: 'Invalid user ID',
@@ -251,7 +251,7 @@ app.delete('/api/users/:id', async c => {
     try {
         const id = parseInt(c.req.param('id'))
 
-        if (isNaN(id)) {
+        if (Number.isNaN(id)) {
             return c.json(
                 {
                     error: 'Invalid user ID',

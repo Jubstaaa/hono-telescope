@@ -42,7 +42,7 @@ function renderHtml(basePath: string): string {
         escapedHtml`<meta name="telescope-base" content="${basePath}">`
     )
     const base = sync(escapedHtml`${basePath}`)
-    const withBase = DASHBOARD_HTML.replace(
+    const withBase = DASHBOARD_HTML.replaceAll(
         /(src|href)=["']\.?\/?assets\//g,
         `$1="${base}/assets/`
     )
