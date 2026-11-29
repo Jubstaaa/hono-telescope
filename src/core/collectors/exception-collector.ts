@@ -6,7 +6,7 @@ import { getExceptionClassCode } from '../exception-class.js'
 const telescopeListeners = new WeakSet<(...args: never[]) => unknown>()
 
 const SURVIVING_MODE =
-    /--unhandled-rejections[= ](warn|none|warn-with-error-code)\b/
+    /--unhandled-rejections[= ](?:warn|none|warn-with-error-code)\b/
 
 export function exceptionCollector(): Collector {
     let installed = false

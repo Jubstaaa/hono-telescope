@@ -1,15 +1,47 @@
 {
     "name": "hono-telescope",
     "version": "1.2.5",
-    "author": {
-        "name": "İlker Balcılar",
-        "email": "ilkerbalcilartr@gmail.com"
+    "private": false,
+    "description": "Laravel Telescope-style debugging for Hono, with an MCP server so AI coding agents can read your app's live requests, exceptions and queries. Zero runtime dependencies.",
+    "keywords": [
+        "hono",
+        "mcp",
+        "model-context-protocol",
+        "ai",
+        "debugging",
+        "monitoring",
+        "telescope",
+        "middleware",
+        "observability",
+        "performance",
+        "typescript",
+        "bun",
+        "nodejs"
+    ],
+    "homepage": "https://github.com/Jubstaaa/hono-telescope#readme",
+    "bugs": {
+        "url": "https://github.com/Jubstaaa/hono-telescope/issues"
     },
     "repository": {
         "type": "git",
         "url": "https://github.com/Jubstaaa/hono-telescope.git"
     },
-    "main": "./dist/index.js",
+    "funding": [
+        {
+            "type": "github",
+            "url": "https://github.com/sponsors/Jubstaaa"
+        },
+        {
+            "type": "buy_me_a_coffee",
+            "url": "https://buymeacoffee.com/jubstaa"
+        }
+    ],
+    "license": "MIT",
+    "author": {
+        "name": "İlker Balcılar",
+        "email": "ilkerbalcilartr@gmail.com"
+    },
+    "type": "module",
     "exports": {
         ".": {
             "types": "./dist/index.d.ts",
@@ -22,10 +54,46 @@
             "default": "./dist/core/storage/storage-contract.js"
         }
     },
+    "main": "./dist/index.js",
+    "types": "./dist/index.d.ts",
+    "bin": {
+        "hono-telescope": "./dist/cli/index.js"
+    },
+    "files": [
+        "dist",
+        "README.md",
+        "CHANGELOG.md",
+        "LICENSE"
+    ],
+    "scripts": {
+        "audit": "bun audit --audit-level=high",
+        "build": "rm -rf dist && bun run build:dashboard && bun run build:version && tsc -p tsconfig.build.json",
+        "build:dashboard": "rm -rf src/core/dashboard && vite build && bun run scripts/inline-assets.ts",
+        "build:version": "genversion --es6 --double src/core/version.ts",
+        "clean": "rm -rf node_modules dist",
+        "depcruise": "depcruise src --config .dependency-cruiser.ts",
+        "dev": "tsc --watch",
+        "dev:dashboard": "vite dev",
+        "dev:example": "bun --hot examples/basic/index.ts",
+        "format": "prettier --write .",
+        "format:check": "prettier --check .",
+        "jscpd": "jscpd",
+        "knip": "knip",
+        "lint": "eslint .",
+        "lint:fix": "eslint . --fix",
+        "prepare": "bun run build:version && bun run build:dashboard",
+        "prepublishOnly": "bun run publishBuild",
+        "publishBuild": "bun run build && rm -rf dist/dashboard && find dist -name '*.test.*' -delete && bun run verify:dist",
+        "start": "bun examples/basic/index.ts",
+        "test": "vitest run",
+        "test:watch": "vitest",
+        "typecheck": "tsc --noEmit && tsc -p tsconfig.dashboard.json && tsc -p examples/basic/tsconfig.json",
+        "verify:dist": "test ! -d dist/src || (echo 'dist/src/ exists — tsc emitted a duplicated tree, the entry point is stale' && exit 1) && node -e \"import('./dist/index.js').then(()=>console.log('dist loads on node'))\" && bun -e \"import('./dist/index.js').then(()=>console.log('dist loads on bun'))\" && head -1 dist/cli/index.js | grep -q '^#!/usr/bin/env node' && node dist/cli/index.js --version && bun dist/cli/index.js --version"
+    },
     "devDependencies": {
         "@ant-design/fast-color": "^3.0.1",
         "@ant-design/icons": "^6.3.4",
-        "@jubstaa/config": "^3.5.1",
+        "@jubstaa/config": "^3.7.0",
         "@tanstack/react-query": "^5.107.1",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
@@ -67,80 +135,12 @@
             "optional": true
         }
     },
-    "bin": {
-        "hono-telescope": "./dist/cli/index.js"
-    },
-    "bugs": {
-        "url": "https://github.com/Jubstaaa/hono-telescope/issues"
-    },
-    "description": "Laravel Telescope-style debugging for Hono, with an MCP server so AI coding agents can read your app's live requests, exceptions and queries. Zero runtime dependencies.",
-    "engines": {
-        "node": ">=22",
-        "bun": ">=1.0.0"
-    },
-    "files": [
-        "dist",
-        "README.md",
-        "CHANGELOG.md",
-        "LICENSE"
-    ],
-    "funding": [
-        {
-            "type": "github",
-            "url": "https://github.com/sponsors/Jubstaaa"
-        },
-        {
-            "type": "buy_me_a_coffee",
-            "url": "https://buymeacoffee.com/jubstaa"
-        }
-    ],
-    "homepage": "https://github.com/Jubstaaa/hono-telescope#readme",
-    "keywords": [
-        "hono",
-        "mcp",
-        "model-context-protocol",
-        "ai",
-        "debugging",
-        "monitoring",
-        "telescope",
-        "middleware",
-        "observability",
-        "performance",
-        "typescript",
-        "bun",
-        "nodejs"
-    ],
-    "license": "MIT",
     "packageManager": "bun@1.4.4",
-    "private": false,
+    "engines": {
+        "bun": ">=1.0.0",
+        "node": ">=22"
+    },
     "publishConfig": {
         "access": "public"
-    },
-    "scripts": {
-        "start": "bun examples/basic/index.ts",
-        "build": "rm -rf dist && bun run build:dashboard && bun run build:version && tsc -p tsconfig.build.json",
-        "build:dashboard": "rm -rf src/core/dashboard && vite build && bun run scripts/inline-assets.ts",
-        "build:version": "genversion --es6 --double src/core/version.ts",
-        "prepare": "bun run build:version && bun run build:dashboard",
-        "publishBuild": "bun run build && rm -rf dist/dashboard && find dist -name '*.test.*' -delete && bun run verify:dist",
-        "verify:dist": "test ! -d dist/src || (echo 'dist/src/ exists — tsc emitted a duplicated tree, the entry point is stale' && exit 1) && node -e \"import('./dist/index.js').then(()=>console.log('dist loads on node'))\" && bun -e \"import('./dist/index.js').then(()=>console.log('dist loads on bun'))\" && head -1 dist/cli/index.js | grep -q '^#!/usr/bin/env node' && node dist/cli/index.js --version && bun dist/cli/index.js --version",
-        "dev": "tsc --watch",
-        "dev:example": "bun --hot examples/basic/index.ts",
-        "dev:dashboard": "vite dev",
-        "test": "vitest run",
-        "test:watch": "vitest",
-        "clean": "rm -rf node_modules dist",
-        "prepublishOnly": "bun run publishBuild",
-        "lint": "eslint .",
-        "lint:fix": "eslint . --fix",
-        "format": "prettier --write .",
-        "format:check": "prettier --check .",
-        "audit": "bun audit --audit-level=high",
-        "typecheck": "tsc --noEmit && tsc -p tsconfig.dashboard.json && tsc -p examples/basic/tsconfig.json",
-        "knip": "knip",
-        "jscpd": "jscpd",
-        "depcruise": "depcruise src --config .dependency-cruiser.ts"
-    },
-    "type": "module",
-    "types": "./dist/index.d.ts"
+    }
 }
