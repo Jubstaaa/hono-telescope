@@ -2,9 +2,9 @@ import { Tag } from 'antd'
 
 import type { QueryResponse } from '@/core/hono/dashboard-api'
 
-import { formatDate, TAG_COLORS } from '../../format'
-import DurationTag from '../duration-tag/duration-tag'
-import Table from '../entry-table/entry-table'
+import { formatDate, TAG_COLORS } from '../format'
+import Table from './entry-table'
+import { DurationTag } from './tags'
 
 interface QueryTableProps {
     entries: QueryResponse[]

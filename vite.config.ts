@@ -7,7 +7,7 @@ export default defineConfig({
     build: {
         chunkSizeWarningLimit: 600,
         emptyOutDir: false,
-        outDir: '../core/dashboard',
+        outDir: '../../.dashboard-build',
         reportCompressedSize: true,
         // eslint-disable-next-line @typescript-eslint/no-deprecated -- rolldownOptions.codeSplitting takes a different shape; migrating it would change the dashboard's chunk layout
         rollupOptions: {

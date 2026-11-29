@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IncomingRequestResponse } from '@/core/hono/dashboard-api'
 
-import { IncomingRequestTable } from './components/incoming-request-table/incoming-request-table'
+import { IncomingRequestTable } from './components/incoming-request-table'
 import { MainLayout } from './layout/layout'
 import { QueryProvider } from './query-provider'
 import { ThemeProvider } from './theme-context'
@@ -121,5 +121,64 @@ describe('dashboard accessibility', { timeout: 30_000 }, () => {
             expect(screen.queryByRole('button', { name: 'Retry' })).toBeNull()
         }, SLOW)
         expect(fetchMock).toHaveBeenCalledTimes(2)
+    })
+})
+
+describe('header actions', { timeout: 30_000 }, () => {
+    it('keeps Back disabled on the dashboard root', () => {
+        renderAt(<MainLayout />)
+
+        expect(
+            screen
+                .getByRole('button', { name: 'Back' })
+                .hasAttribute('disabled')
+        ).toBe(true)
+    })
+
+    it('flips the live mode and theme labels when clicked', () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockReturnValue(new Promise(() => undefined))
+        )
+        renderAt(<MainLayout />)
+
+        fireEvent.click(
+            screen.getByRole('button', { name: 'Turn on live mode' })
+        )
+        expect(
+            screen.getByRole('button', { name: 'Turn off live mode' })
+        ).toBeTruthy()
+
+        const toggle = screen.getByRole('button', {
+            name: /Switch to (light|dark) mode/,
+        })
+        const before = toggle.getAttribute('aria-label')
+        fireEvent.click(toggle)
+        expect(
+            screen
+                .getByRole('button', { name: /Switch to (light|dark) mode/ })
+                .getAttribute('aria-label')
+        ).not.toBe(before)
+    })
+
+    it('shows an error when clearing the data fails', async () => {
+        vi.stubGlobal(
+            'fetch',
+            vi.fn().mockResolvedValue(new Response('nope', { status: 500 }))
+        )
+        renderAt(<MainLayout />)
+
+        fireEvent.click(screen.getByRole('button', { name: 'Clear all data' }))
+        fireEvent.click(
+            await screen.findByRole(
+                'button',
+                { name: 'Clear everything' },
+                SLOW
+            )
+        )
+
+        expect(
+            await screen.findByText('Failed to clear data', {}, SLOW)
+        ).toBeTruthy()
     })
 })

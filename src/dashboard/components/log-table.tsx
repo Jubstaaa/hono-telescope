@@ -1,8 +1,8 @@
 import type { LogResponse } from '@/core/hono/dashboard-api'
 
-import { formatDate } from '../../format'
-import Table from '../entry-table/entry-table'
-import LevelTag from '../level-tag/level-tag'
+import { formatDate } from '../format'
+import Table from './entry-table'
+import { LevelTag } from './tags'
 
 interface LogTableProps {
     entries: LogResponse[]

@@ -4,7 +4,7 @@ import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
 const HERE = fileURLToPath(new URL('.', import.meta.url))
-const DASHBOARD_DIR = join(HERE, '..', 'src', 'core', 'dashboard')
+const DASHBOARD_DIR = join(HERE, '..', '.dashboard-build')
 const ASSETS_DIR = join(DASHBOARD_DIR, 'assets')
 const OUTPUT = join(HERE, '..', 'src', 'core', 'hono', 'dashboard-assets.ts')
 

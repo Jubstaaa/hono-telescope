@@ -68,7 +68,7 @@
     "scripts": {
         "audit": "bun audit --audit-level=high",
         "build": "rm -rf dist && bun run build:dashboard && bun run build:version && tsc -p tsconfig.build.json",
-        "build:dashboard": "rm -rf src/core/dashboard && vite build && bun run scripts/inline-assets.ts",
+        "build:dashboard": "rm -rf .dashboard-build && vite build && bun run scripts/inline-assets.ts",
         "build:version": "genversion --es6 --double src/core/version.ts",
         "clean": "rm -rf node_modules dist",
         "depcruise": "depcruise src --config .dependency-cruiser.ts",
