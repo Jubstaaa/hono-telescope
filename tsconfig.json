@@ -16,6 +16,7 @@
     "include": [
         "types",
         "eslint.config.ts",
+        ".dependency-cruiser.ts",
         "prettier.config.ts",
         "./src/**/*",
         "./scripts/**/*",

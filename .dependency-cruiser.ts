@@ -1,7 +1,9 @@
+import type { IConfiguration } from 'dependency-cruiser'
+
 const TEST_FILE = '[.](?:test|spec)[.]tsx?$'
 const PEER_DEPS = 'node_modules/(hono|vitest)/'
 
-module.exports = {
+const config: IConfiguration = {
     extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
         {
@@ -29,3 +31,5 @@ module.exports = {
         },
     ],
 }
+
+export default config
