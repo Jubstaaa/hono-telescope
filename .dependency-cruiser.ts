@@ -4,7 +4,7 @@ const TEST_FILE = '[.](?:test|spec)[.]tsx?$'
 const PEER_DEPS = 'node_modules/(hono|vitest)/'
 
 const config: IConfiguration = {
-    extends: '@jubstaa/config/dist/dependency-cruiser.js',
+    extends: '@jubstaa/config/dependency-cruiser',
     forbidden: [
         {
             from: {
