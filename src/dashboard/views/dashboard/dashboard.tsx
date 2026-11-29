@@ -18,8 +18,8 @@ import {
 } from 'antd'
 import { Link } from 'react-router'
 
-import { TAG_COLORS } from '../../format'
-import { useStats } from '../../hooks/use-entries'
+import { TAG_COLORS } from '@/dashboard/format'
+import { useStats } from '@/dashboard/hooks/use-entries'
 
 const { Title } = Typography
 const { useBreakpoint } = Grid

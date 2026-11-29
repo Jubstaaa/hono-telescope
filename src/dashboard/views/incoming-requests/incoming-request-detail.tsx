@@ -12,15 +12,15 @@ import { useParams } from 'react-router'
 
 import type { IncomingRequestDetailResponse } from '@/core/hono/dashboard-api'
 
-import { ExceptionTable } from '../../components/exception-table'
-import { JsonViewer } from '../../components/json-viewer'
-import Loader from '../../components/loader'
-import { LogTable } from '../../components/log-table'
-import { OutgoingRequestTable } from '../../components/outgoing-request-table'
-import { QueryTable } from '../../components/query-table'
-import { DurationTag, MethodTag, StatusTag } from '../../components/tags'
-import { formatDate } from '../../format'
-import { useDetail } from '../../hooks/use-entries'
+import { ExceptionTable } from '@/dashboard/components/exception-table'
+import { JsonViewer } from '@/dashboard/components/json-viewer'
+import Loader from '@/dashboard/components/loader'
+import { LogTable } from '@/dashboard/components/log-table'
+import { OutgoingRequestTable } from '@/dashboard/components/outgoing-request-table'
+import { QueryTable } from '@/dashboard/components/query-table'
+import { DurationTag, MethodTag, StatusTag } from '@/dashboard/components/tags'
+import { formatDate } from '@/dashboard/format'
+import { useDetail } from '@/dashboard/hooks/use-entries'
 
 const { Text, Title } = Typography
 const { useBreakpoint } = Grid

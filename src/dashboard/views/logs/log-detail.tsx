@@ -3,11 +3,11 @@ import { useParams } from 'react-router'
 
 import type { LogDetailResponse } from '@/core/hono/dashboard-api'
 
-import { JsonViewer } from '../../components/json-viewer'
-import Loader from '../../components/loader'
-import { LevelTag } from '../../components/tags'
-import { formatDate } from '../../format'
-import { useDetail } from '../../hooks/use-entries'
+import { JsonViewer } from '@/dashboard/components/json-viewer'
+import Loader from '@/dashboard/components/loader'
+import { LevelTag } from '@/dashboard/components/tags'
+import { formatDate } from '@/dashboard/format'
+import { useDetail } from '@/dashboard/hooks/use-entries'
 
 const { Title } = Typography
 const { useBreakpoint } = Grid

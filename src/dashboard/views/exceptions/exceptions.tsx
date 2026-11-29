@@ -3,8 +3,8 @@ import { Button, Flex, theme, Typography } from 'antd'
 
 import type { ExceptionResponse } from '@/core/hono/dashboard-api'
 
-import { ExceptionTable } from '../../components/exception-table'
-import { useList } from '../../hooks/use-entries'
+import { ExceptionTable } from '@/dashboard/components/exception-table'
+import { useList } from '@/dashboard/hooks/use-entries'
 
 const { Title } = Typography
 

@@ -3,8 +3,8 @@ import { Button, Flex, theme, Typography } from 'antd'
 
 import type { OutgoingRequestResponse } from '@/core/hono/dashboard-api'
 
-import { OutgoingRequestTable } from '../../components/outgoing-request-table'
-import { useList } from '../../hooks/use-entries'
+import { OutgoingRequestTable } from '@/dashboard/components/outgoing-request-table'
+import { useList } from '@/dashboard/hooks/use-entries'
 
 const { Title } = Typography
 

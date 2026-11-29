@@ -3,8 +3,8 @@ import { Button, Flex, theme, Typography } from 'antd'
 
 import type { LogResponse } from '@/core/hono/dashboard-api'
 
-import { LogTable } from '../../components/log-table'
-import { useList } from '../../hooks/use-entries'
+import { LogTable } from '@/dashboard/components/log-table'
+import { useList } from '@/dashboard/hooks/use-entries'
 
 const { Title } = Typography
 

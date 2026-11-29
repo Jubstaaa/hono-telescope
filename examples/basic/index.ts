@@ -1,7 +1,8 @@
 import axios from 'axios'
 import { Hono } from 'hono'
 
-import { createTelescope, memoryStorage } from '../../src/index.js'
+import { createTelescope, memoryStorage } from '@/index.js'
+
 import { registerClientRoutes } from './client-routes.js'
 import { DatabaseManager } from './database.js'
 import { formatDate } from './logging.js'
