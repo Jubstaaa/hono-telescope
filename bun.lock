@@ -11,7 +11,7 @@
       "devDependencies": {
         "@ant-design/fast-color": "^3.0.1",
         "@ant-design/icons": "^6.3.4",
-        "@jubstaa/config": "^3.8.0",
+        "@jubstaa/config": "^3.9.0",
         "@tanstack/react-query": "^5.107.1",
         "@testing-library/dom": "^10.4.2",
         "@testing-library/react": "^16.3.3",
@@ -160,7 +160,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@jubstaa/config": ["@jubstaa/config@3.8.0", "", { "dependencies": { "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1", "eslint-config-prettier": "^10.1.9", "eslint-plugin-better-tailwindcss": "^4.11.0", "eslint-plugin-depend": "^1.5.0", "eslint-plugin-jsx-a11y": "^6.10.2", "eslint-plugin-no-comments": "^1.2.1", "eslint-plugin-perfectionist": "^5.14.0", "eslint-plugin-regexp": "^3.3.3", "eslint-plugin-unicorn": "^80.0.0", "jiti": "^2.7.0", "prettier-plugin-packagejson": "^3.1.0", "prettier-plugin-tailwindcss": "^0.8.1", "typescript-eslint": "^8.74.0" }, "peerDependencies": { "eslint": "^10.0.0", "eslint-config-next": ">=15", "eslint-plugin-react-hooks": "^5.0.0 || ^6.0.0 || ^7.0.0", "eslint-plugin-react-refresh": "^0.4.0 || ^0.5.0", "prettier": "^3.0.0", "typescript": "^5.0.0 || ^6.0.0" }, "optionalPeers": ["eslint-config-next", "eslint-plugin-react-hooks", "eslint-plugin-react-refresh"] }, "sha512-nT0IGEeSMT08BBc4peG3DHXJoNWJhY5ZFrGqIKrH6mokxlgh6NA44eyGRtcZV/Cvgm+08uzxoLWKswexPqhFcg=="],
+    "@jubstaa/config": ["@jubstaa/config@3.9.0", "", { "dependencies": { "@eslint-community/eslint-plugin-eslint-comments": "^4.8.1", "eslint-config-prettier": "^10.1.9", "eslint-plugin-better-tailwindcss": "^4.11.0", "eslint-plugin-depend": "^1.5.0", "eslint-plugin-jsx-a11y": "^6.10.2", "eslint-plugin-no-comments": "^1.2.1", "eslint-plugin-perfectionist": "^5.14.0", "eslint-plugin-regexp": "^3.3.3", "eslint-plugin-unicorn": "^80.0.0", "jiti": "^2.7.0", "prettier-plugin-packagejson": "^3.1.0", "prettier-plugin-tailwindcss": "^0.8.1", "typescript-eslint": "^8.74.0" }, "peerDependencies": { "eslint": "^10.0.0", "eslint-config-next": ">=15", "eslint-plugin-react-hooks": "^5.0.0 || ^6.0.0 || ^7.0.0", "eslint-plugin-react-refresh": "^0.4.0 || ^0.5.0", "prettier": "^3.0.0", "typescript": "^5.0.0 || ^6.0.0" }, "optionalPeers": ["eslint-config-next", "eslint-plugin-react-hooks", "eslint-plugin-react-refresh"] }, "sha512-HFQ6+pniE7rlLizbqzypLPcxyJS5xNv1XQdR93PyaR7CS1GvRB+ypQd9JaulJcxnq2PLn2eYRAKp53mLHgqaqQ=="],
 
     "@keyv/bigmap": ["@keyv/bigmap@1.3.1", "", { "dependencies": { "hashery": "^1.4.0", "hookified": "^1.15.0" }, "peerDependencies": { "keyv": "^5.6.0" } }, "sha512-WbzE9sdmQtKy8vrNPa9BRnwZh5UF4s1KTmSK0KUVLo3eff5BlQNNWDnFOouNpKfPKDnms9xynJjsMYjMaT/aFQ=="],
 
