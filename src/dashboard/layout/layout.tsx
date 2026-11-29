@@ -26,9 +26,47 @@ const { Content, Header, Sider } = Layout
 const { Title } = Typography
 const { useBreakpoint } = Grid
 
+const useBarStyle = () => {
+    const { token } = theme.useToken()
+
+    return {
+        backgroundColor: token.colorBgContainer,
+        borderBottom: `1px solid ${token.colorBorder}`,
+        height: '64px',
+    }
+}
+
+const SiderBrand = () => {
+    const screens = useBreakpoint()
+    const { token } = theme.useToken()
+    const bar = useBarStyle()
+
+    return (
+        <Flex
+            align="center"
+            gap="8px"
+            justify={screens.xs ? 'center' : 'start'}
+            style={{ ...bar, padding: '16px' }}>
+            <Image
+                alt=""
+                height={32}
+                preview={false}
+                src={TelescopeIcon}
+                width={32}
+            />
+            {!screens.xs && (
+                <Title level={4} style={{ color: token.colorText, margin: 0 }}>
+                    Hono Telescope
+                </Title>
+            )}
+        </Flex>
+    )
+}
+
 export const MainLayout = () => {
     const screens = useBreakpoint()
     const { token } = theme.useToken()
+    const bar = useBarStyle()
     const navigate = useNavigate()
     const location = useLocation()
     const refreshAll = useRefreshAll()
@@ -47,12 +85,6 @@ export const MainLayout = () => {
         }
     }, [liveMode, refreshAll])
 
-    const bar = {
-        backgroundColor: token.colorBgContainer,
-        borderBottom: `1px solid ${token.colorBorder}`,
-        height: '64px',
-    }
-
     return (
         <Layout style={{ minHeight: '100vh' }}>
             <Sider
@@ -62,26 +94,7 @@ export const MainLayout = () => {
                 style={{ backgroundColor: token.colorBgContainer }}
                 trigger={null}
                 width={250}>
-                <Flex
-                    align="center"
-                    gap="8px"
-                    justify={screens.xs ? 'center' : 'start'}
-                    style={{ ...bar, padding: '16px' }}>
-                    <Image
-                        alt=""
-                        height={32}
-                        preview={false}
-                        src={TelescopeIcon}
-                        width={32}
-                    />
-                    {!screens.xs && (
-                        <Title
-                            level={4}
-                            style={{ color: token.colorText, margin: 0 }}>
-                            Hono Telescope
-                        </Title>
-                    )}
-                </Flex>
+                <SiderBrand />
                 <Sidebar />
             </Sider>
 

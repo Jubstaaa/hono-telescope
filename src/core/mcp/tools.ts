@@ -41,6 +41,14 @@ const guarded =
     }
 
 export function registerTools(server: McpServer, reader: McpReader): void {
+    registerRecentExceptions(server, reader)
+    registerRecentRequests(server, reader)
+    registerRequestDetail(server, reader)
+    registerSlowQueries(server, reader)
+    registerStats(server, reader)
+}
+
+function registerRecentExceptions(server: McpServer, reader: McpReader): void {
     server.registerTool(
         'recent_exceptions',
         {
@@ -60,7 +68,9 @@ export function registerTools(server: McpServer, reader: McpReader): void {
         },
         guarded(args => reader.recentExceptions(args.limit))
     )
+}
 
+function registerRecentRequests(server: McpServer, reader: McpReader): void {
     server.registerTool(
         'recent_requests',
         {
@@ -102,7 +112,9 @@ export function registerTools(server: McpServer, reader: McpReader): void {
         },
         guarded(args => reader.recentRequests(args))
     )
+}
 
+function registerRequestDetail(server: McpServer, reader: McpReader): void {
     server.registerTool(
         'request_detail',
         {
@@ -129,7 +141,9 @@ export function registerTools(server: McpServer, reader: McpReader): void {
             return detail
         })
     )
+}
 
+function registerSlowQueries(server: McpServer, reader: McpReader): void {
     server.registerTool(
         'slow_queries',
         {
@@ -156,7 +170,9 @@ export function registerTools(server: McpServer, reader: McpReader): void {
         },
         guarded(args => reader.slowQueries(args))
     )
+}
 
+function registerStats(server: McpServer, reader: McpReader): void {
     server.registerTool(
         'stats',
         {
