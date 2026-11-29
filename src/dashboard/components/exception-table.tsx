@@ -1,8 +1,8 @@
 import type { ExceptionResponse } from '@/core/hono/dashboard-api'
 
-import { formatDate } from '../../format'
-import Table from '../entry-table/entry-table'
-import ExceptionTag from '../exception-tag/exception-tag'
+import { formatDate } from '../format'
+import Table from './entry-table'
+import { ExceptionTag } from './tags'
 
 interface ExceptionTableProps {
     entries: ExceptionResponse[]

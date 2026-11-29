@@ -1,7 +1,7 @@
 import JsonView from '@uiw/react-json-view'
 import { theme } from 'antd'
 
-import { useTheme } from '../../theme-context'
+import { useTheme } from '../theme-context'
 
 export function JsonViewer({ data }: { data: Record<string, unknown> }) {
     const { token } = theme.useToken()

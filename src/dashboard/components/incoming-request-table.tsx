@@ -1,20 +1,18 @@
-import type { OutgoingRequestResponse } from '@/core/hono/dashboard-api'
+import type { IncomingRequestResponse } from '@/core/hono/dashboard-api'
 
-import { formatDate } from '../../format'
-import DurationTag from '../duration-tag/duration-tag'
-import Table from '../entry-table/entry-table'
-import MethodTag from '../method-tag/method-tag'
-import StatusTag from '../status-tag/status-tag'
+import { formatDate } from '../format'
+import Table from './entry-table'
+import { DurationTag, MethodTag, StatusTag } from './tags'
 
-interface OutgoingRequestTableProps {
-    entries: OutgoingRequestResponse[]
+interface IncomingRequestTableProps {
+    entries: IncomingRequestResponse[]
     loading?: boolean
 }
 
-export const OutgoingRequestTable = ({
+export const IncomingRequestTable = ({
     entries,
     loading = false,
-}: OutgoingRequestTableProps) => {
+}: IncomingRequestTableProps) => {
     const columns = [
         {
             dataIndex: 'method',
@@ -28,7 +26,7 @@ export const OutgoingRequestTable = ({
             key: 'uri',
             render: (uri: string) => uri,
             title: 'Path',
-            width: 200,
+            width: 150,
         },
         {
             dataIndex: 'response_status',
@@ -58,7 +56,7 @@ export const OutgoingRequestTable = ({
             columns={columns}
             dataSource={entries}
             loading={loading}
-            path="outgoing-requests"
+            path="incoming-requests"
         />
     )
 }

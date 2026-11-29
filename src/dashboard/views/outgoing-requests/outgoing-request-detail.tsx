@@ -3,11 +3,9 @@ import { useParams } from 'react-router'
 
 import type { OutgoingRequestDetailResponse } from '@/core/hono/dashboard-api'
 
-import DurationTag from '../../components/duration-tag/duration-tag'
-import { JsonViewer } from '../../components/json-viewer/json-viewer'
-import Loader from '../../components/loader/loader'
-import MethodTag from '../../components/method-tag/method-tag'
-import StatusTag from '../../components/status-tag/status-tag'
+import { JsonViewer } from '../../components/json-viewer'
+import Loader from '../../components/loader'
+import { DurationTag, MethodTag, StatusTag } from '../../components/tags'
 import { formatDate } from '../../format'
 import { useDetail } from '../../hooks/use-entries'
 

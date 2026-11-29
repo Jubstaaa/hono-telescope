@@ -119,7 +119,7 @@
     "scripts": {
         "start": "bun dist/example",
         "build": "rm -rf dist && bun run build:dashboard && bun run build:version && tsc -p tsconfig.build.json",
-        "build:dashboard": "rm -rf src/core/dashboard && vite build && bun run scripts/inline-assets.ts",
+        "build:dashboard": "rm -rf .dashboard-build && vite build && bun run scripts/inline-assets.ts",
         "build:version": "genversion --es6 --double src/core/version.ts",
         "prepare": "bun run build:version && bun run build:dashboard",
         "publishBuild": "bun run build && rm -rf dist/example dist/dashboard && find dist -name '*.test.*' -delete && bun run verify:dist",

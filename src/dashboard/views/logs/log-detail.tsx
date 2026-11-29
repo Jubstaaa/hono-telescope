@@ -3,9 +3,9 @@ import { useParams } from 'react-router'
 
 import type { LogDetailResponse } from '@/core/hono/dashboard-api'
 
-import { JsonViewer } from '../../components/json-viewer/json-viewer'
-import LevelTag from '../../components/level-tag/level-tag'
-import Loader from '../../components/loader/loader'
+import { JsonViewer } from '../../components/json-viewer'
+import Loader from '../../components/loader'
+import { LevelTag } from '../../components/tags'
 import { formatDate } from '../../format'
 import { useDetail } from '../../hooks/use-entries'
 
