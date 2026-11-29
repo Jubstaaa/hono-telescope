@@ -3,8 +3,11 @@ import { describe, expect, it } from 'vitest'
 import type { CaptureConfig } from '../config.js'
 
 import {
+    captureOutgoingPayload,
     captureResponseBody,
+    declaredOverflow,
     isCapturableContentType,
+    parseJsonBody,
     readCappedText,
 } from './capture-body.js'
 
@@ -212,5 +215,78 @@ describe('captureResponseBody', () => {
 
         const result = await captureResponseBody(response, capture, [])
         expect(result).toEqual({ data: 'xxxxxxxxx' })
+    })
+})
+
+describe('declaredOverflow', () => {
+    it('reports a declared length above the cap', () => {
+        expect(declaredOverflow('500', 100)).toEqual({
+            size: 500,
+            truncated: true,
+        })
+    })
+
+    it('ignores a missing, malformed or small length', () => {
+        expect(declaredOverflow(null, 100)).toBeUndefined()
+        expect(declaredOverflow(undefined, 100)).toBeUndefined()
+        expect(declaredOverflow('abc', 100)).toBeUndefined()
+        expect(declaredOverflow('100', 100)).toBeUndefined()
+    })
+})
+
+describe('parseJsonBody', () => {
+    it('returns a JSON object as is', () => {
+        expect(parseJsonBody('{"a":1}', 'body')).toEqual({ a: 1 })
+    })
+
+    it('wraps a JSON array or scalar under the given key', () => {
+        expect(parseJsonBody('[1]', 'body')).toEqual({ body: [1] })
+        expect(parseJsonBody('null', 'response')).toEqual({ response: null })
+    })
+
+    it('wraps text that is not JSON under the given key', () => {
+        expect(parseJsonBody('nope', 'response')).toEqual({ response: 'nope' })
+    })
+})
+
+describe('captureOutgoingPayload', () => {
+    const keys = ['password']
+
+    it('redacts the fields of a JSON object body', () => {
+        expect(
+            captureOutgoingPayload(
+                '{"user":"a","password":"x"}',
+                'application/json',
+                1000,
+                keys
+            )
+        ).toEqual({ password: '[REDACTED]', user: 'a' })
+    })
+
+    it('wraps a non-JSON text body and a malformed JSON body', () => {
+        expect(
+            captureOutgoingPayload('hello', 'text/plain', 1000, keys)
+        ).toEqual({ body: 'hello' })
+        expect(
+            captureOutgoingPayload('{oops', 'application/json', 1000, keys)
+        ).toEqual({ body: '{oops' })
+    })
+
+    it('reads URL-encoded params and skips binary content types', () => {
+        expect(
+            captureOutgoingPayload(
+                new URLSearchParams({ a: '1', password: 'x' }),
+                null,
+                1000,
+                keys
+            )
+        ).toEqual({ a: '1', password: '[REDACTED]' })
+        expect(captureOutgoingPayload('x', 'image/png', 1000, keys)).toEqual({})
+    })
+
+    it('reports the size instead of a body over the cap', () => {
+        expect(
+            captureOutgoingPayload('x'.repeat(50), 'text/plain', 10, keys)
+        ).toEqual({ size: 50, truncated: true })
     })
 })

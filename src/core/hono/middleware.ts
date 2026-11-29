@@ -8,7 +8,9 @@ import type { Recorder } from '../recorder.js'
 
 import {
     captureResponseBody,
+    declaredOverflow,
     isCapturableContentType,
+    parseJsonBody,
 } from '../capture/capture-body.js'
 import { redactBody, redactHeaders } from '../capture/redact.js'
 import { getExceptionClassCode } from '../exception-class.js'
@@ -41,6 +43,20 @@ const IGNORED_STATIC_EXTENSIONS = [
     '.docx',
 ] as const
 
+interface RecordedCall {
+    base: {
+        headers: Record<string, unknown>
+        ip_address: string
+        method: string
+        payload: Record<string, unknown>
+        uri: string
+        user_agent: string
+    }
+    recorder: Recorder
+    requestId: string
+    startTime: number
+}
+
 export function createMiddleware(
     recorder: Recorder,
     config: ResolvedConfig
@@ -68,60 +84,19 @@ export function createMiddleware(
             user_agent: c.req.header('user-agent') ?? 'unknown',
         }
 
+        const call = { base, recorder, requestId, startTime }
+
         return config.context.run(
             { method: c.req.method, requestId, startTime, uri: c.req.path },
             async () => {
                 try {
                     await next()
                 } catch (error) {
-                    if (error instanceof Error) {
-                        await recordException(recorder, error, base, requestId)
-                    }
-
-                    await recorder.record(
-                        'incoming_request',
-                        {
-                            ...base,
-                            duration: Date.now() - startTime,
-                            response: {},
-                            response_headers: {},
-                            response_status: 500,
-                        },
-                        requestId
-                    )
-
+                    await recordFailure(call, error)
                     throw error
                 }
 
-                if (c.error) {
-                    await recordException(recorder, c.error, base, requestId)
-                }
-
-                const response = c.res
-
-                let capturedResponse: Record<string, unknown>
-                try {
-                    capturedResponse =
-                        (await captureResponseBody(
-                            response,
-                            config.capture,
-                            config.redact.bodyKeys
-                        )) ?? {}
-                } catch {
-                    capturedResponse = { error: 'response capture failed' }
-                }
-
-                await recorder.record(
-                    'incoming_request',
-                    {
-                        ...base,
-                        duration: Date.now() - startTime,
-                        response: capturedResponse,
-                        response_headers: responseHeadersOf(response, config),
-                        response_status: response.status,
-                    },
-                    requestId
-                )
+                await recordResponse(call, c, config)
             }
         )
     }
@@ -137,10 +112,11 @@ async function readRequestBody(
     const isForm = contentType?.includes('x-www-form-urlencoded') ?? false
     if (!isCapturableContentType(contentType) && !isForm) return {}
 
-    const declared = Number(c.req.header('content-length') ?? Number.NaN)
-    if (!Number.isNaN(declared) && declared > config.capture.maxBodySize) {
-        return { size: declared, truncated: true }
-    }
+    const overflow = declaredOverflow(
+        c.req.header('content-length'),
+        config.capture.maxBodySize
+    )
+    if (overflow) return overflow
 
     try {
         const body = isForm
@@ -168,16 +144,7 @@ async function readTextBody(
     if (!(c.req.header('content-type') ?? '').toLowerCase().includes('json'))
         return { body: text }
 
-    try {
-        const parsed: unknown = JSON.parse(text)
-        return parsed !== null &&
-            typeof parsed === 'object' &&
-            !Array.isArray(parsed)
-            ? parsed
-            : { body: parsed }
-    } catch {
-        return { body: text }
-    }
+    return parseJsonBody(text, 'body')
 }
 
 function recordException(
@@ -193,6 +160,63 @@ function recordException(
         parent_id: requestId,
         trace: error.stack ?? '',
     })
+}
+
+async function recordFailure(
+    { base, recorder, requestId, startTime }: RecordedCall,
+    error: unknown
+): Promise<void> {
+    if (error instanceof Error) {
+        await recordException(recorder, error, base, requestId)
+    }
+
+    await recorder.record(
+        'incoming_request',
+        {
+            ...base,
+            duration: Date.now() - startTime,
+            response: {},
+            response_headers: {},
+            response_status: 500,
+        },
+        requestId
+    )
+}
+
+async function recordResponse(
+    { base, recorder, requestId, startTime }: RecordedCall,
+    c: Context,
+    config: ResolvedConfig
+): Promise<void> {
+    if (c.error) {
+        await recordException(recorder, c.error, base, requestId)
+    }
+
+    const response = c.res
+
+    let capturedResponse: Record<string, unknown>
+    try {
+        capturedResponse =
+            (await captureResponseBody(
+                response,
+                config.capture,
+                config.redact.bodyKeys
+            )) ?? {}
+    } catch {
+        capturedResponse = { error: 'response capture failed' }
+    }
+
+    await recorder.record(
+        'incoming_request',
+        {
+            ...base,
+            duration: Date.now() - startTime,
+            response: capturedResponse,
+            response_headers: responseHeadersOf(response, config),
+            response_status: response.status,
+        },
+        requestId
+    )
 }
 
 function responseHeadersOf(
