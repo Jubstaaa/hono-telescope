@@ -26,29 +26,29 @@ Two runtime dependencies (the official MCP SDK and Zod; Hono is a peer). Works o
 
 **Currently Available:**
 
-- 📡 **MCP Server** - The dashboard endpoint doubles as a Model Context Protocol server, so an AI agent can read live requests, exceptions and queries with five read-only tools
-- 🔍 **HTTP Request Monitoring** - Track incoming requests with headers, payloads and response bodies, and outgoing `fetch` calls with headers, payloads and responses
-- 🚨 **Exception Tracking** - Capture and monitor application errors with stack traces
-- 📝 **Log Monitoring** - Monitor console logs with different severity levels
-- 🗄️ **Database Query Monitoring** - Explicit per-client instrumentation for Prisma, Sequelize, MongoDB, and Bun SQLite with execution time
-- 📊 **Beautiful Dashboard** - Modern React-based web interface with real-time updates
-- 🎯 **Zero Configuration** - Works out of the box with sensible defaults
-- 🏷️ **Tagging System** - Organize entries with custom tags and context
-- 🔧 **TypeScript Support** - Full type definitions and type safety
-- ⚡ **High Performance** - Minimal overhead with efficient memory management
-- 🌐 **Bun & Node.js** - Works with both runtimes seamlessly
-- 🗂️ **Multiple Database Support** - Integrates with popular database libraries
-- ⚙️ **Official MCP SDK** - The MCP endpoint is served by `@modelcontextprotocol/sdk`; Hono is the only peer dependency
+- **MCP Server** - The dashboard endpoint doubles as a Model Context Protocol server, so an AI agent can read live requests, exceptions and queries with five read-only tools
+- **HTTP Request Monitoring** - Track incoming requests with headers, payloads and response bodies, and outgoing `fetch` calls with headers, payloads and responses
+- **Exception Tracking** - Capture and monitor application errors with stack traces
+- **Log Monitoring** - Monitor console logs with different severity levels
+- **Database Query Monitoring** - Explicit per-client instrumentation for Prisma, Sequelize, MongoDB, and Bun SQLite with execution time
+- **Beautiful Dashboard** - Modern React-based web interface with real-time updates
+- **Zero Configuration** - Works out of the box with sensible defaults
+- **Tagging System** - Organize entries with custom tags and context
+- **TypeScript Support** - Full type definitions and type safety
+- **High Performance** - Minimal overhead with efficient memory management
+- **Bun & Node.js** - Works with both runtimes seamlessly
+- **Multiple Database Support** - Integrates with popular database libraries
+- **Official MCP SDK** - The MCP endpoint is served by `@modelcontextprotocol/sdk`; Hono is the only peer dependency
 
 **Planned Features (Roadmap):**
 
-- 💾 **Data Export** - Export monitored data in multiple formats (JSON, CSV)
-- 🔔 **Alerts & Notifications** - Real-time alerts for errors and performance issues
-- 📈 **Analytics & Reporting** - Advanced analytics and historical data analysis
-- 🔐 **Authentication & Authorization** - Dashboard access control beyond basic auth
-- 🌍 **Multi-Tenancy Support** - Support for multiple isolated projects
-- 🧩 **Plugin System** - Extensible plugin architecture for custom integrations
-- 🔄 **Data Persistence** - Optional database storage for long-term monitoring
+- **Data Export** - Export monitored data in multiple formats (JSON, CSV)
+- **Alerts & Notifications** - Real-time alerts for errors and performance issues
+- **Analytics & Reporting** - Advanced analytics and historical data analysis
+- **Authentication & Authorization** - Dashboard access control beyond basic auth
+- **Multi-Tenancy Support** - Support for multiple isolated projects
+- **Plugin System** - Extensible plugin architecture for custom integrations
+- **Data Persistence** - Optional database storage for long-term monitoring
 
 ## Getting started
 
@@ -87,13 +87,13 @@ export default app
 
 Visit `/telescope`. Telescope is on by default outside production and off inside it.
 
-> 📋 **Complete Example**: See [examples/basic/index.ts](./examples/basic/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
+> **Complete Example**: See [examples/basic/index.ts](./examples/basic/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
 
 ## Live demo
 
 A hosted instance of [the example app](./examples/basic/index.ts), deployed from `main`. No installation needed.
 
-**[📊 Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
+**[Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
 
 Hit a few endpoints and watch the entries appear:
 
