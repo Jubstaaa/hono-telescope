@@ -3,8 +3,8 @@ import { Button, Flex, theme, Typography } from 'antd'
 
 import type { QueryResponse } from '@/core/hono/dashboard-api'
 
-import { QueryTable } from '../../components/query-table'
-import { useList } from '../../hooks/use-entries'
+import { QueryTable } from '@/dashboard/components/query-table'
+import { useList } from '@/dashboard/hooks/use-entries'
 
 const { Title } = Typography
 

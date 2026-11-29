@@ -12,10 +12,10 @@ import { Link, useParams } from 'react-router'
 
 import type { QueryDetailResponse } from '@/core/hono/dashboard-api'
 
-import Loader from '../../components/loader'
-import { DurationTag } from '../../components/tags'
-import { formatDate } from '../../format'
-import { useDetail } from '../../hooks/use-entries'
+import Loader from '@/dashboard/components/loader'
+import { DurationTag } from '@/dashboard/components/tags'
+import { formatDate } from '@/dashboard/format'
+import { useDetail } from '@/dashboard/hooks/use-entries'
 
 const { Text, Title } = Typography
 const { useBreakpoint } = Grid
