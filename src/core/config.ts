@@ -17,6 +17,9 @@ export const DEFAULT_REDACT_HEADERS = [
     'set-cookie',
     'x-api-key',
     'proxy-authorization',
+    'x-auth-token',
+    'x-csrf-token',
+    'x-xsrf-token',
 ] as const
 
 export const DEFAULT_REDACT_BODY_KEYS = [
@@ -25,6 +28,13 @@ export const DEFAULT_REDACT_BODY_KEYS = [
     'secret',
     'apikey',
     'authorization',
+    'access_token',
+    'refresh_token',
+    'id_token',
+    'client_secret',
+    'passwordconfirmation',
+    'password_confirmation',
+    'api_key',
 ] as const
 
 export interface CaptureConfig {
