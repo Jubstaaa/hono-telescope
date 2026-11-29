@@ -162,24 +162,28 @@ function recordException(
     })
 }
 
+let reportedRecordingFailure = false
+
 async function recordFailure(
     { base, recorder, requestId, startTime }: RecordedCall,
     error: unknown
 ): Promise<void> {
     if (error instanceof Error) {
-        await recordException(recorder, error, base, requestId)
+        await safely(recordException(recorder, error, base, requestId))
     }
 
-    await recorder.record(
-        'incoming_request',
-        {
-            ...base,
-            duration: Date.now() - startTime,
-            response: {},
-            response_headers: {},
-            response_status: 500,
-        },
-        requestId
+    await safely(
+        recorder.record(
+            'incoming_request',
+            {
+                ...base,
+                duration: Date.now() - startTime,
+                response: {},
+                response_headers: {},
+                response_status: 500,
+            },
+            requestId
+        )
     )
 }
 
@@ -189,7 +193,7 @@ async function recordResponse(
     config: ResolvedConfig
 ): Promise<void> {
     if (c.error) {
-        await recordException(recorder, c.error, base, requestId)
+        await safely(recordException(recorder, c.error, base, requestId))
     }
 
     const response = c.res
@@ -206,16 +210,18 @@ async function recordResponse(
         capturedResponse = { error: 'response capture failed' }
     }
 
-    await recorder.record(
-        'incoming_request',
-        {
-            ...base,
-            duration: Date.now() - startTime,
-            response: capturedResponse,
-            response_headers: responseHeadersOf(response, config),
-            response_status: response.status,
-        },
-        requestId
+    await safely(
+        recorder.record(
+            'incoming_request',
+            {
+                ...base,
+                duration: Date.now() - startTime,
+                response: capturedResponse,
+                response_headers: responseHeadersOf(response, config),
+                response_status: response.status,
+            },
+            requestId
+        )
     )
 }
 
@@ -229,6 +235,16 @@ function responseHeadersOf(
     })
 
     return redactHeaders(headers, config.redact.headers)
+}
+
+async function safely(work: Promise<unknown>): Promise<void> {
+    try {
+        await work
+    } catch (error) {
+        if (reportedRecordingFailure) return
+        reportedRecordingFailure = true
+        console.error('[telescope] recording failed:', error)
+    }
 }
 
 function shouldIgnore(path: string, config: ResolvedConfig): boolean {

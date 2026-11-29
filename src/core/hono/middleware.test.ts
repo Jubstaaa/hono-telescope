@@ -367,4 +367,31 @@ describe('createMiddleware', () => {
             truncated: true,
         })
     })
+
+    it('keeps the response and the original error when storage throws', async () => {
+        const { storage } = build()
+        const failing = {
+            ...storage,
+            record: () => Promise.reject(new Error('disk full')),
+        }
+        const config = resolveConfig({
+            context: alsContext(),
+            storage: failing,
+        })
+        const recorder = new Recorder(config.storage, config.context)
+        const host = new Hono()
+        host.use('*', createMiddleware(recorder, config))
+        host.get('/ok', c => c.text('fine'))
+        host.get('/boom', () => {
+            throw new Error('original')
+        })
+        host.onError((error, c) => c.text(error.message, 500))
+
+        const ok = await host.request('/ok')
+        expect(ok.status).toBe(200)
+        expect(await ok.text()).toBe('fine')
+
+        const boom = await host.request('/boom')
+        expect(await boom.text()).toBe('original')
+    })
 })
