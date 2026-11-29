@@ -2,7 +2,7 @@
     "name": "hono-telescope",
     "version": "1.2.5",
     "private": false,
-    "description": "Laravel Telescope-style debugging for Hono, with an MCP server so AI coding agents can read your app's live requests, exceptions and queries. Zero runtime dependencies.",
+    "description": "Laravel Telescope-style debugging for Hono, with an MCP server so AI coding agents can read your app's live requests, exceptions and queries.",
     "keywords": [
         "hono",
         "mcp",
@@ -90,6 +90,10 @@
         "typecheck": "tsc --noEmit && tsc -p tsconfig.dashboard.json && tsc -p examples/basic/tsconfig.json",
         "verify:dist": "test ! -d dist/src || (echo 'dist/src/ exists — tsc emitted a duplicated tree, the entry point is stale' && exit 1) && node -e \"import('./dist/index.js').then(()=>console.log('dist loads on node'))\" && bun -e \"import('./dist/index.js').then(()=>console.log('dist loads on bun'))\" && head -1 dist/cli/index.js | grep -q '^#!/usr/bin/env node' && node dist/cli/index.js --version && bun dist/cli/index.js --version"
     },
+    "dependencies": {
+        "@modelcontextprotocol/sdk": "^1.32.2",
+        "zod": "^4.6.6"
+    },
     "devDependencies": {
         "@ant-design/fast-color": "^3.0.1",
         "@ant-design/icons": "^6.3.4",
@@ -128,7 +132,7 @@
     },
     "peerDependencies": {
         "hono": ">=4.0.0",
-        "vitest": "*"
+        "vitest": ">=3.0.0"
     },
     "peerDependenciesMeta": {
         "vitest": {

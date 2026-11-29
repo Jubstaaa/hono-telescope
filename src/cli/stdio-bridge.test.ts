@@ -1,3 +1,4 @@
+import { ErrorCode } from '@modelcontextprotocol/sdk/types.js'
 import { Hono } from 'hono'
 import { describe, expect, it, vi } from 'vitest'
 
@@ -6,7 +7,6 @@ import type { TelescopeConfig } from '../core/config.js'
 import { resolveConfig } from '../core/config.js'
 import { alsContext } from '../core/context/als-context.js'
 import { createDashboard } from '../core/hono/dashboard.js'
-import { RPC_ERRORS } from '../core/mcp/protocol.js'
 import { Recorder } from '../core/recorder.js'
 import { memoryStorage } from '../core/storage/memory-storage.js'
 import { type PostResult, runStdioBridge } from './stdio-bridge.js'
@@ -185,7 +185,7 @@ describe('runStdioBridge', () => {
         })
 
         expect(JSON.parse(lines[0]!)).toMatchObject({
-            error: { code: RPC_ERRORS.internal },
+            error: { code: ErrorCode.InternalError },
             id: 9,
             jsonrpc: '2.0',
         })
@@ -226,7 +226,7 @@ describe('runStdioBridge', () => {
         expect(lines).toHaveLength(1)
         expect(lines[0]).not.toContain('<!doctype')
         expect(JSON.parse(lines[0]!)).toMatchObject({
-            error: { code: RPC_ERRORS.internal },
+            error: { code: ErrorCode.InternalError },
             id: 3,
         })
         expect(lines[0]).toContain('404')
@@ -258,7 +258,7 @@ describe('runStdioBridge', () => {
         })
 
         expect(JSON.parse(lines[0]!)).toMatchObject({
-            error: { code: RPC_ERRORS.internal },
+            error: { code: ErrorCode.InternalError },
             id: 4,
         })
     })
@@ -281,7 +281,7 @@ describe('runStdioBridge', () => {
         const posted: string[] = []
         const { lines, writeLine } = collect()
         const parseError = JSON.stringify({
-            error: { code: RPC_ERRORS.parse, message: 'Parse error' },
+            error: { code: ErrorCode.ParseError, message: 'Parse error' },
             id: null,
             jsonrpc: '2.0',
         })
