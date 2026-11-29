@@ -12,13 +12,12 @@ export function captureOutgoingPayload(
     maxBodySize: number,
     redactBodyKeys: string[]
 ): Record<string, unknown> {
-    if (body === null || body === undefined) return {}
+    const redacted = (value: unknown) =>
+        redactBody(value, redactBodyKeys) as Record<string, unknown>
 
+    if (body === null || body === undefined) return {}
     if (body instanceof URLSearchParams) {
-        return redactBody(Object.fromEntries(body), redactBodyKeys) as Record<
-            string,
-            unknown
-        >
+        return redacted(Object.fromEntries(body))
     }
 
     const text = materialisedText(body)
@@ -29,28 +28,8 @@ export function captureOutgoingPayload(
     if (size > maxBodySize) return { size, truncated: true }
 
     const isJson = (contentType ?? '').toLowerCase().includes('json')
-    if (!isJson)
-        return redactBody({ body: text }, redactBodyKeys) as Record<
-            string,
-            unknown
-        >
 
-    try {
-        const parsed: unknown = JSON.parse(text)
-        const wrapped =
-            parsed !== null &&
-            typeof parsed === 'object' &&
-            !Array.isArray(parsed)
-                ? parsed
-                : { body: parsed }
-
-        return redactBody(wrapped, redactBodyKeys) as Record<string, unknown>
-    } catch {
-        return redactBody({ body: text }, redactBodyKeys) as Record<
-            string,
-            unknown
-        >
-    }
+    return redacted(isJson ? parseJsonBody(text, 'body') : { body: text })
 }
 
 export async function captureResponseBody(
@@ -64,12 +43,11 @@ export async function captureResponseBody(
     const contentType = response.headers.get('content-type')
     if (!isCapturableContentType(contentType)) return undefined
 
-    const declared = Number(
-        response.headers.get('content-length') ?? Number.NaN
+    const overflow = declaredOverflow(
+        response.headers.get('content-length'),
+        capture.maxBodySize
     )
-    if (!Number.isNaN(declared) && declared > capture.maxBodySize) {
-        return { size: declared, truncated: true }
-    }
+    if (overflow) return overflow
 
     const { text, truncated } = await readCappedText(
         response.clone().body,
@@ -77,7 +55,21 @@ export async function captureResponseBody(
     )
     if (truncated) return { size: Buffer.byteLength(text), truncated: true }
 
-    return redactBody(parse(text), redactBodyKeys) as Record<string, unknown>
+    return redactBody(
+        parseJsonBody(text, 'response'),
+        redactBodyKeys
+    ) as Record<string, unknown>
+}
+
+export function declaredOverflow(
+    contentLength: null | string | undefined,
+    maxBytes: number
+): undefined | { size: number; truncated: true } {
+    const declared = Number(contentLength ?? Number.NaN)
+
+    return !Number.isNaN(declared) && declared > maxBytes
+        ? { size: declared, truncated: true }
+        : undefined
 }
 
 export function isCapturableContentType(contentType: null | string): boolean {
@@ -87,6 +79,23 @@ export function isCapturableContentType(contentType: null | string): boolean {
     if (value.startsWith('text/event-stream')) return false
 
     return CAPTURABLE.some(pattern => pattern.test(value))
+}
+
+export function parseJsonBody(
+    text: string,
+    key: string
+): Record<string, unknown> {
+    try {
+        const parsed: unknown = JSON.parse(text)
+
+        return parsed !== null &&
+            typeof parsed === 'object' &&
+            !Array.isArray(parsed)
+            ? (parsed as Record<string, unknown>)
+            : { [key]: parsed }
+    } catch {
+        return { [key]: text }
+    }
 }
 
 export async function readCappedText(
@@ -152,17 +161,4 @@ function materialisedText(body: BodyInit): string | undefined {
     if (ArrayBuffer.isView(body)) return new TextDecoder().decode(body.buffer)
 
     return undefined
-}
-
-function parse(text: string): Record<string, unknown> {
-    try {
-        const parsed: unknown = JSON.parse(text)
-        return parsed !== null &&
-            typeof parsed === 'object' &&
-            !Array.isArray(parsed)
-            ? (parsed as Record<string, unknown>)
-            : { response: parsed }
-    } catch {
-        return { response: text }
-    }
 }

@@ -79,16 +79,7 @@ export function createDashboard(
     recorder: Recorder,
     config: ResolvedConfig
 ): Hono {
-    if (
-        config.enabled &&
-        process.env.NODE_ENV === 'production' &&
-        config.dashboard.auth === undefined
-    ) {
-        throw new Error(
-            'hono-telescope: refusing to expose the dashboard in production without credentials. ' +
-                'Set `enabled: false`, or provide `dashboard.auth: { username, password }`.'
-        )
-    }
+    assertSafeToExpose(config)
 
     const app = new Hono()
     const html = renderHtml(config.dashboardPath)
@@ -101,16 +92,32 @@ export function createDashboard(
 
     app.use('/api/*', csrf({ origin: sameHost }))
 
-    app.get('/assets/:file', c => {
-        const asset = DASHBOARD_ASSETS[c.req.param('file')]
-        if (!asset) return c.json({ error: 'Not found' }, 404)
+    mountAssets(app)
+    mountApi(app, recorder)
+    mountMcp(app, recorder)
 
-        c.header('Content-Type', asset.contentType)
-
-        c.header('Cache-Control', 'max-age=31536000, immutable')
-        return c.body(asset.body)
+    app.get('/*', c => {
+        c.header('Cache-Control', 'no-transform')
+        return c.html(html)
     })
 
+    return app
+}
+
+function assertSafeToExpose(config: ResolvedConfig): void {
+    if (
+        config.enabled &&
+        process.env.NODE_ENV === 'production' &&
+        config.dashboard.auth === undefined
+    ) {
+        throw new Error(
+            'hono-telescope: refusing to expose the dashboard in production without credentials. ' +
+                'Set `enabled: false`, or provide `dashboard.auth: { username, password }`.'
+        )
+    }
+}
+
+function mountApi(app: Hono, recorder: Recorder): void {
     app.get('/api/stats', async c => {
         const [incomingRequests, outgoingRequests, exceptions, queries, logs] =
             await Promise.all([
@@ -176,15 +183,18 @@ export function createDashboard(
             },
         })
     })
+}
 
-    mountMcp(app, recorder)
+function mountAssets(app: Hono): void {
+    app.get('/assets/:file', c => {
+        const asset = DASHBOARD_ASSETS[c.req.param('file')]
+        if (!asset) return c.json({ error: 'Not found' }, 404)
 
-    app.get('/*', c => {
-        c.header('Cache-Control', 'no-transform')
-        return c.html(html)
+        c.header('Content-Type', asset.contentType)
+
+        c.header('Cache-Control', 'max-age=31536000, immutable')
+        return c.body(asset.body)
     })
-
-    return app
 }
 
 function sameHost(origin: string, c: Context): boolean {

@@ -18,12 +18,18 @@ export interface FetchCollectorOptions {
     redactHeaders?: string[]
 }
 
+interface FetchSettings {
+    maxBodySize: number
+    redactBodyKeys: string[]
+    redactKeys: string[]
+}
+
 export function fetchCollector(options: FetchCollectorOptions = {}): Collector {
-    const redactKeys = options.redactHeaders ?? [...DEFAULT_REDACT_HEADERS]
-    const redactBodyKeys = options.redactBodyKeys ?? [
-        ...DEFAULT_REDACT_BODY_KEYS,
-    ]
-    const maxBodySize = options.maxBodySize ?? DEFAULT_MAX_BODY_SIZE
+    const settings: FetchSettings = {
+        maxBodySize: options.maxBodySize ?? DEFAULT_MAX_BODY_SIZE,
+        redactBodyKeys: options.redactBodyKeys ?? [...DEFAULT_REDACT_BODY_KEYS],
+        redactKeys: options.redactHeaders ?? [...DEFAULT_REDACT_HEADERS],
+    }
     let installed = false
     let uninstall = () => {}
 
@@ -33,91 +39,7 @@ export function fetchCollector(options: FetchCollectorOptions = {}): Collector {
             installed = true
 
             const original = globalThis.fetch
-
-            const patched = async (
-                input: RequestInfo | URL,
-                init?: RequestInit
-            ): Promise<Response> => {
-                const startTime = Date.now()
-                const uri = urlOf(input)
-                const method =
-                    init?.method ??
-                    (input instanceof Request ? input.method : 'GET')
-
-                const requestHeaders = headersOf(input, init, redactKeys)
-
-                let payload: Record<string, unknown>
-                try {
-                    payload = captureOutgoingPayload(
-                        input instanceof Request ? undefined : init?.body,
-                        typeof requestHeaders['content-type'] === 'string'
-                            ? requestHeaders['content-type']
-                            : null,
-                        maxBodySize,
-                        redactBodyKeys
-                    )
-                } catch {
-                    payload = {}
-                }
-
-                try {
-                    const response = await original(input, init)
-
-                    let captured: Record<string, unknown> = {}
-                    try {
-                        captured =
-                            (await captureResponseBody(
-                                response,
-                                {
-                                    maxBodySize,
-                                    requestBody: false,
-                                    responseBody: true,
-                                },
-                                redactBodyKeys
-                            )) ?? {}
-                    } catch {
-                        captured = { error: 'response capture failed' }
-                    }
-
-                    void recorder
-                        .record('outgoing_request', {
-                            duration: Date.now() - startTime,
-                            headers: requestHeaders,
-                            method,
-                            payload,
-                            response: captured,
-                            response_headers: responseHeadersOf(
-                                response,
-                                redactKeys
-                            ),
-                            response_status: response.status,
-                            uri,
-                        })
-                        .catch(() => undefined)
-
-                    return response
-                } catch (error) {
-                    void recorder
-                        .record('outgoing_request', {
-                            duration: Date.now() - startTime,
-                            headers: requestHeaders,
-                            method,
-                            payload,
-                            response: {
-                                error:
-                                    error instanceof Error
-                                        ? error.message
-                                        : String(error),
-                            },
-                            response_headers: {},
-                            response_status: 0,
-                            uri,
-                        })
-                        .catch(() => undefined)
-
-                    throw error
-                }
-            }
+            const patched = recordingFetch(original, recorder, settings)
 
             Object.assign(patched, original)
             globalThis.fetch = patched as typeof fetch
@@ -132,6 +54,47 @@ export function fetchCollector(options: FetchCollectorOptions = {}): Collector {
         },
 
         name: 'fetch',
+    }
+}
+
+function capturePayload(
+    input: RequestInfo | URL,
+    init: RequestInit | undefined,
+    requestHeaders: Record<string, unknown>,
+    settings: FetchSettings
+): Record<string, unknown> {
+    try {
+        return captureOutgoingPayload(
+            input instanceof Request ? undefined : init?.body,
+            typeof requestHeaders['content-type'] === 'string'
+                ? requestHeaders['content-type']
+                : null,
+            settings.maxBodySize,
+            settings.redactBodyKeys
+        )
+    } catch {
+        return {}
+    }
+}
+
+async function captureReply(
+    response: Response,
+    settings: FetchSettings
+): Promise<Record<string, unknown>> {
+    try {
+        return (
+            (await captureResponseBody(
+                response,
+                {
+                    maxBodySize: settings.maxBodySize,
+                    requestBody: false,
+                    responseBody: true,
+                },
+                settings.redactBodyKeys
+            )) ?? {}
+        )
+    } catch {
+        return { error: 'response capture failed' }
     }
 }
 
@@ -156,6 +119,65 @@ function headersOf(
         return redactHeaders(headers, keys)
     } catch {
         return {}
+    }
+}
+
+function recordingFetch(
+    original: typeof fetch,
+    recorder: Recorder,
+    settings: FetchSettings
+) {
+    return async (
+        input: RequestInfo | URL,
+        init?: RequestInit
+    ): Promise<Response> => {
+        const startTime = Date.now()
+        const headers = headersOf(input, init, settings.redactKeys)
+        const call = {
+            headers,
+            method:
+                init?.method ??
+                (input instanceof Request ? input.method : 'GET'),
+            payload: capturePayload(input, init, headers, settings),
+            uri: urlOf(input),
+        }
+
+        try {
+            const response = await original(input, init)
+            const captured = await captureReply(response, settings)
+
+            void recorder
+                .record('outgoing_request', {
+                    ...call,
+                    duration: Date.now() - startTime,
+                    response: captured,
+                    response_headers: responseHeadersOf(
+                        response,
+                        settings.redactKeys
+                    ),
+                    response_status: response.status,
+                })
+                .catch(() => undefined)
+
+            return response
+        } catch (error) {
+            void recorder
+                .record('outgoing_request', {
+                    ...call,
+                    duration: Date.now() - startTime,
+                    response: {
+                        error:
+                            error instanceof Error
+                                ? error.message
+                                : String(error),
+                    },
+                    response_headers: {},
+                    response_status: 0,
+                })
+                .catch(() => undefined)
+
+            throw error
+        }
     }
 }
 

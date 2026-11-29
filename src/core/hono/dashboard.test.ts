@@ -224,7 +224,7 @@ describe('createDashboard', () => {
         expect(csp).toContain("frame-ancestors 'self'")
         expect(response.headers.get('x-content-type-options')).toBe('nosniff')
         expect(await response.text()).not.toMatch(
-            /<script(?![^>]*\bsrc=)[^>]*>/
+            /<script(?![^>]*\ssrc=)[^>]*>/
         )
     })
 
