@@ -20,6 +20,14 @@
 * Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
   lint configuration so tooling files are type-checked without reaching `dist`.
 
+## [1.2.6](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.5...v1.2.6) (2026-11-29)
+
+
+### Bug Fixes
+
+* never let a throwing storage adapter break the host request ([#94](https://github.com/Jubstaaa/hono-telescope/issues/94)) ([e2851c4](https://github.com/Jubstaaa/hono-telescope/commit/e2851c4862fca74cce4733784ca5d263e54d2542))
+* redact common token keys by default ([#95](https://github.com/Jubstaaa/hono-telescope/issues/95)) ([a1518c2](https://github.com/Jubstaaa/hono-telescope/commit/a1518c2f81d02445ef5abeb1951686e4ba376fca))
+
 ## [1.2.5](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.4...v1.2.5) (2026-11-28)
 
 
