@@ -6,7 +6,7 @@ import { Hono } from 'hono'
 
 import type { User } from './database.js'
 
-import { createTelescope, memoryStorage } from '../index.js'
+import { createTelescope, memoryStorage } from '../../src/index.js'
 import { DatabaseManager } from './database.js'
 
 ;(globalThis as unknown as Record<string, unknown>).axios = axios

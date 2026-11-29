@@ -9,7 +9,7 @@ const config: IConfiguration = {
         {
             from: {
                 path: '^src/',
-                pathNot: [TEST_FILE, '^src/(dashboard|example)/'],
+                pathNot: [TEST_FILE, '^src/dashboard/'],
             },
             name: 'not-to-dev-dep',
             severity: 'error',

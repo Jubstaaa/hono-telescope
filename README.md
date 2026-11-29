@@ -87,11 +87,11 @@ export default app
 
 Visit `/telescope`. Telescope is on by default outside production and off inside it.
 
-> 📋 **Complete Example**: See [src/example/index.ts](./src/example/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
+> 📋 **Complete Example**: See [examples/basic/index.ts](./examples/basic/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
 
 ## Live demo
 
-A hosted instance of [the example app](./src/example/index.ts), deployed from `main`. No installation needed.
+A hosted instance of [the example app](./examples/basic/index.ts), deployed from `main`. No installation needed.
 
 **[📊 Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
 
@@ -434,7 +434,7 @@ This starts the example Hono application with hot reload at `http://localhost:30
 Test all endpoints at once with the test script:
 
 ```bash
-bash src/example/test-all-endpoints.sh
+bash examples/basic/test-all-endpoints.sh
 ```
 
 This will automatically test all endpoints and populate the dashboard with data.
