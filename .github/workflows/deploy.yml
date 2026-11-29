@@ -82,13 +82,13 @@ jobs:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            - uses: Jubstaaa/deploy-actions/ssh@bbf771c39e028fce882239cb12d897e14decae60 # v2.6.0
+            - uses: Jubstaaa/deploy-actions/ssh@057b0bd5101553dd013c67c073639708b7a7a395 # v2.6.1
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@bbf771c39e028fce882239cb12d897e14decae60 # v2.6.0
+            - uses: Jubstaaa/deploy-actions/compose@057b0bd5101553dd013c67c073639708b7a7a395 # v2.6.1
               with:
                   app-dir: /opt/hono-telescope
                   container: hono-telescope
