@@ -1,37 +1,59 @@
+import { Client } from '@modelcontextprotocol/sdk/client/index.js'
+import { InMemoryTransport } from '@modelcontextprotocol/sdk/inMemory.js'
 import { describe, expect, it } from 'vitest'
+
+import type { McpReader } from './reader.js'
 
 import { alsContext } from '../context/als-context.js'
 import { ExceptionClass } from '../entries.js'
 import { Recorder } from '../recorder.js'
 import { memoryStorage } from '../storage/memory-storage.js'
 import { createMcpReader } from './reader.js'
-import { callTool, TOOL_DEFINITIONS } from './tools.js'
+import { createTelescopeServer } from './server.js'
+import { TOOL_NAMES } from './tools.js'
 
-function build() {
+async function connect(reader?: McpReader) {
     const recorder = new Recorder(memoryStorage(), alsContext())
-    return { reader: createMcpReader(recorder), recorder }
+    const server = createTelescopeServer(reader ?? createMcpReader(recorder))
+    const [clientTransport, serverTransport] =
+        InMemoryTransport.createLinkedPair()
+    const client = new Client({ name: 'test', version: '0.0.0' })
+    await Promise.all([
+        server.connect(serverTransport),
+        client.connect(clientTransport),
+    ])
+
+    return { client, recorder }
 }
 
-describe('TOOL_DEFINITIONS', () => {
-    it('documents every input parameter, so a client never sees a bare schema', () => {
-        for (const tool of TOOL_DEFINITIONS) {
-            const properties = (
-                tool.inputSchema as { properties: Record<string, unknown> }
-            ).properties
+const textOf = (result: unknown) =>
+    (result as { content: { text: string }[] }).content[0]!.text
+
+describe('tool definitions', () => {
+    it('documents every input parameter, so a client never sees a bare schema', async () => {
+        const { client } = await connect()
+        const { tools } = await client.listTools()
+
+        for (const tool of tools) {
+            const properties = tool.inputSchema.properties as Record<
+                string,
+                { description?: string }
+            >
 
             for (const [parameter, schema] of Object.entries(properties)) {
-                const { description } = schema as { description?: string }
-
                 expect(
-                    description,
+                    schema.description,
                     `${tool.name}.${parameter} has no description`
                 ).toBeTruthy()
             }
         }
     })
 
-    it('annotates every tool as read-only and closed-world', () => {
-        for (const tool of TOOL_DEFINITIONS) {
+    it('annotates every tool as read-only and closed-world', async () => {
+        const { client } = await connect()
+        const { tools } = await client.listTools()
+
+        for (const tool of tools) {
             expect(tool.annotations, tool.name).toEqual({
                 openWorldHint: false,
                 readOnlyHint: true,
@@ -39,63 +61,81 @@ describe('TOOL_DEFINITIONS', () => {
         }
     })
 
-    it('declares the five read-only tools', () => {
-        expect(TOOL_DEFINITIONS.map(tool => tool.name)).toEqual([
-            'recent_exceptions',
-            'recent_requests',
-            'request_detail',
-            'slow_queries',
-            'stats',
-        ])
+    it('declares the five read-only tools', async () => {
+        const { client } = await connect()
+        const { tools } = await client.listTools()
+
+        expect(tools.map(tool => tool.name)).toEqual([...TOOL_NAMES])
     })
 
-    it('gives every tool a title, a description and an object input schema', () => {
-        for (const tool of TOOL_DEFINITIONS) {
-            expect(tool.title.length).toBeGreaterThan(0)
-            expect(tool.description.length).toBeGreaterThan(0)
-            expect(tool.inputSchema).toMatchObject({ type: 'object' })
+    it('gives every tool a title, a description and a closed object input schema', async () => {
+        const { client } = await connect()
+        const { tools } = await client.listTools()
+
+        for (const tool of tools) {
+            expect(tool.title?.length).toBeGreaterThan(0)
+            expect(tool.description?.length).toBeGreaterThan(0)
+            expect(tool.inputSchema).toMatchObject({
+                additionalProperties: false,
+                type: 'object',
+            })
         }
     })
 
-    it('exposes no tool that mutates', () => {
-        const names = TOOL_DEFINITIONS.map(tool => tool.name).join(' ')
+    it('keeps the advertised bounds and defaults of the list tools', async () => {
+        const { client } = await connect()
+        const { tools } = await client.listTools()
+        const schema = (name: string) =>
+            tools.find(tool => tool.name === name)!.inputSchema.properties
 
-        expect(names).not.toMatch(/clear|delete|record|write/)
+        expect(schema('recent_exceptions')).toMatchObject({
+            limit: { default: 5, maximum: 50, minimum: 1, type: 'integer' },
+        })
+        expect(schema('recent_requests')).toMatchObject({
+            limit: { default: 20, maximum: 100, minimum: 1, type: 'integer' },
+            minDuration: { type: 'number' },
+            minStatus: { type: 'integer' },
+            status: { type: 'integer' },
+            uriContains: { type: 'string' },
+        })
+        expect(schema('slow_queries')).toMatchObject({
+            limit: { default: 10, maximum: 100, minimum: 1, type: 'integer' },
+            minMs: { default: 0, minimum: 0, type: 'number' },
+        })
+    })
+
+    it('exposes no tool that mutates', async () => {
+        const { client } = await connect()
+        const { tools } = await client.listTools()
+
+        expect(tools.map(tool => tool.name).join(' ')).not.toMatch(
+            /clear|delete|record|write/
+        )
     })
 })
 
-describe('callTool', () => {
-    it('rejects an unknown tool with invalidParams', async () => {
-        const { reader } = build()
+describe('tool calls', () => {
+    it('reports an unknown tool as an error result', async () => {
+        const { client } = await connect()
 
-        expect(await callTool(reader, 'nope', {})).toMatchObject({
-            kind: 'invalidParams',
-        })
-    })
+        const result = await client.callTool({ arguments: {}, name: 'nope' })
 
-    it('rejects a non-string tool name', async () => {
-        const { reader } = build()
-
-        expect(await callTool(reader, 7, {})).toMatchObject({
-            kind: 'invalidParams',
-        })
+        expect(result.isError).toBe(true)
+        expect(textOf(result)).toContain('nope')
     })
 
     it('returns content and structuredContent that agree', async () => {
-        const { reader } = build()
+        const { client } = await connect()
 
-        const outcome = await callTool(reader, 'stats', {})
+        const result = await client.callTool({ arguments: {}, name: 'stats' })
 
-        expect(outcome.kind).toBe('ok')
-        if (outcome.kind !== 'ok') return
-        expect(JSON.parse(outcome.content[0].text)).toEqual(
-            outcome.structuredContent
-        )
-        expect(outcome.structuredContent).toMatchObject({ logs: { total: 0 } })
+        expect(JSON.parse(textOf(result))).toEqual(result.structuredContent)
+        expect(result.structuredContent).toMatchObject({ logs: { total: 0 } })
+        expect(result.isError).toBeUndefined()
     })
 
     it('applies the default limit for recent_exceptions', async () => {
-        const { reader, recorder } = build()
+        const { client, recorder } = await connect()
         for (let i = 0; i < 8; i += 1) {
             await recorder.record('exception', {
                 class: ExceptionClass.ERROR,
@@ -104,11 +144,13 @@ describe('callTool', () => {
             })
         }
 
-        const outcome = await callTool(reader, 'recent_exceptions', {})
+        const result = await client.callTool({
+            arguments: {},
+            name: 'recent_exceptions',
+        })
 
-        if (outcome.kind !== 'ok') throw new Error('expected ok')
         expect(
-            (outcome.structuredContent as { exceptions: unknown[] }).exceptions
+            (result.structuredContent as { exceptions: unknown[] }).exceptions
         ).toHaveLength(5)
     })
 
@@ -121,22 +163,28 @@ describe('callTool', () => {
         ['a missing id', 'request_detail', {}],
         ['a non-string id', 'request_detail', { id: 5 }],
         ['a negative minMs', 'slow_queries', { minMs: -1 }],
-    ])('rejects %s', async (_label, name, args) => {
-        const { reader } = build()
+        ['an unknown argument', 'stats', { extra: true }],
+    ])('rejects %s as invalid input', async (_label, name, args) => {
+        const { client } = await connect()
 
-        expect(await callTool(reader, name, args)).toMatchObject({
-            kind: 'invalidParams',
-        })
+        const result = await client.callTool({ arguments: args, name })
+
+        expect(result.isError).toBe(true)
+        expect(textOf(result)).toContain('Input validation error')
     })
 
     it('returns isError rather than throwing for an unknown request id', async () => {
-        const { reader } = build()
+        const { client } = await connect()
 
-        const outcome = await callTool(reader, 'request_detail', {
-            id: 'missing',
+        const result = await client.callTool({
+            arguments: { id: 'missing' },
+            name: 'request_detail',
         })
 
-        expect(outcome).toMatchObject({ isError: true, kind: 'ok' })
+        expect(result.isError).toBe(true)
+        expect(result.structuredContent).toEqual({
+            error: 'No incoming request recorded with id missing',
+        })
     })
 
     it('returns isError when the reader throws', async () => {
@@ -144,11 +192,12 @@ describe('callTool', () => {
             ...createMcpReader(new Recorder(memoryStorage(), alsContext())),
             stats: () => Promise.reject(new Error('storage exploded')),
         }
+        const { client } = await connect(reader)
 
-        const outcome = await callTool(reader, 'stats', {})
+        const result = await client.callTool({ arguments: {}, name: 'stats' })
 
-        expect(outcome).toMatchObject({ isError: true, kind: 'ok' })
-        if (outcome.kind !== 'ok') return
-        expect(outcome.content[0].text).toContain('storage exploded')
+        expect(result.isError).toBe(true)
+        expect(result.structuredContent).toEqual({ error: 'storage exploded' })
+        expect(textOf(result)).toContain('storage exploded')
     })
 })
