@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 
+import { DEFAULT_REDACT_BODY_KEYS, DEFAULT_REDACT_HEADERS } from '../config.js'
 import { redactBody, redactHeaders } from './redact.js'
 
 describe('redactHeaders', () => {
@@ -83,5 +84,23 @@ describe('redactBody', () => {
             '__proto__'
         )
         expect(Object.getPrototypeOf(result)).toBe(Object.prototype)
+    })
+
+    it('redacts common token keys with the default lists', () => {
+        const body = redactBody(
+            { auth: { access_token: 'a', passwordConfirmation: 'p' } },
+            [...DEFAULT_REDACT_BODY_KEYS]
+        )
+        const headers = redactHeaders({ 'X-Auth-Token': 't' }, [
+            ...DEFAULT_REDACT_HEADERS,
+        ])
+
+        expect(body).toEqual({
+            auth: {
+                access_token: '[REDACTED]',
+                passwordConfirmation: '[REDACTED]',
+            },
+        })
+        expect(headers).toEqual({ 'X-Auth-Token': '[REDACTED]' })
     })
 })

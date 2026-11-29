@@ -219,7 +219,20 @@ const telescope = createTelescope({
             'x-api-key',
             'proxy-authorization',
         ],
-        bodyKeys: ['password', 'token', 'secret', 'apikey', 'authorization'],
+        bodyKeys: [
+            'password',
+            'token',
+            'secret',
+            'apikey',
+            'authorization',
+            'access_token',
+            'refresh_token',
+            'id_token',
+            'client_secret',
+            'passwordconfirmation',
+            'password_confirmation',
+            'api_key',
+        ],
     },
     dashboard: {
         auth: { username: 'admin', password: 'telescope' },
@@ -229,21 +242,21 @@ const telescope = createTelescope({
 
 All options are optional — `createTelescope()` works with the defaults.
 
-| Key                    | Type                     | Default                                                                         | Notes                                                                           |
-| ---------------------- | ------------------------ | ------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `enabled`              | `boolean`                | `NODE_ENV !== 'production'`                                                     | Disable in production by default                                                |
-| `storage`              | `StorageAdapter`         | `memoryStorage({ maxEntries: 1000 })`                                           | In-memory storage with 1000 entry limit                                         |
-| `context`              | `ContextStrategy`        | `alsContext()`                                                                  | AsyncLocalStorage-based request context tracking                                |
-| `collectors`           | `Collector[]`            | `[consoleCollector(), exceptionCollector(), fetchCollector()]`                  | Default collectors for console, exceptions, and fetch; pass `[]` to disable all |
-| `dashboardPath`        | `string`                 | `'/telescope'`                                                                  | Dashboard mount path; must match the path in `app.route()`                      |
-| `ignorePaths`          | `string[]`               | `['/.well-known']`                                                              | Paths to exclude from monitoring                                                |
-| `ignoreStaticAssets`   | `boolean`                | `true`                                                                          | Skip monitoring requests for static files (.js, .css, .svg, etc.)               |
-| `capture.requestBody`  | `boolean`                | `true`                                                                          | Capture incoming request bodies                                                 |
-| `capture.responseBody` | `boolean`                | `true`                                                                          | Capture outgoing response bodies                                                |
-| `capture.maxBodySize`  | `number`                 | `65536`                                                                         | Maximum bytes to capture per body (64 KB)                                       |
-| `redact.headers`       | `string[]`               | `['authorization', 'cookie', 'set-cookie', 'x-api-key', 'proxy-authorization']` | Header names to redact                                                          |
-| `redact.bodyKeys`      | `string[]`               | `['password', 'token', 'secret', 'apikey', 'authorization']`                    | Object keys to redact in request/response bodies                                |
-| `dashboard.auth`       | `DashboardAuth \| false` | `undefined`                                                                     | Optional basic auth for dashboard; required if `enabled: true` in production    |
+| Key                    | Type                     | Default                                                                                                                                                                                | Notes                                                                           |
+| ---------------------- | ------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------- |
+| `enabled`              | `boolean`                | `NODE_ENV !== 'production'`                                                                                                                                                            | Disable in production by default                                                |
+| `storage`              | `StorageAdapter`         | `memoryStorage({ maxEntries: 1000 })`                                                                                                                                                  | In-memory storage with 1000 entry limit                                         |
+| `context`              | `ContextStrategy`        | `alsContext()`                                                                                                                                                                         | AsyncLocalStorage-based request context tracking                                |
+| `collectors`           | `Collector[]`            | `[consoleCollector(), exceptionCollector(), fetchCollector()]`                                                                                                                         | Default collectors for console, exceptions, and fetch; pass `[]` to disable all |
+| `dashboardPath`        | `string`                 | `'/telescope'`                                                                                                                                                                         | Dashboard mount path; must match the path in `app.route()`                      |
+| `ignorePaths`          | `string[]`               | `['/.well-known']`                                                                                                                                                                     | Paths to exclude from monitoring                                                |
+| `ignoreStaticAssets`   | `boolean`                | `true`                                                                                                                                                                                 | Skip monitoring requests for static files (.js, .css, .svg, etc.)               |
+| `capture.requestBody`  | `boolean`                | `true`                                                                                                                                                                                 | Capture incoming request bodies                                                 |
+| `capture.responseBody` | `boolean`                | `true`                                                                                                                                                                                 | Capture outgoing response bodies                                                |
+| `capture.maxBodySize`  | `number`                 | `65536`                                                                                                                                                                                | Maximum bytes to capture per body (64 KB)                                       |
+| `redact.headers`       | `string[]`               | `['authorization', 'cookie', 'set-cookie', 'x-api-key', 'proxy-authorization', 'x-auth-token', 'x-csrf-token', 'x-xsrf-token']`                                                        | Header names to redact                                                          |
+| `redact.bodyKeys`      | `string[]`               | `['password', 'token', 'secret', 'apikey', 'authorization', 'access_token', 'refresh_token', 'id_token', 'client_secret', 'passwordconfirmation', 'password_confirmation', 'api_key']` | Object keys to redact in request/response bodies                                |
+| `dashboard.auth`       | `DashboardAuth \| false` | `undefined`                                                                                                                                                                            | Optional basic auth for dashboard; required if `enabled: true` in production    |
 
 ### Mounting at a Custom Path
 
@@ -319,7 +332,7 @@ createTelescope({
 })
 ```
 
-Sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-authorization`) and body keys (`password`, `token`, `secret`, `apikey`, `authorization`) are redacted by default, at any nesting depth. Redaction is recursive through nested objects and arrays, case-insensitive, and replaces values with `[REDACTED]` rather than deleting them.
+Sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-authorization`, `x-auth-token`, `x-csrf-token`, `x-xsrf-token`) and body keys (`password`, `token`, `secret`, `apikey`, `authorization`, `access_token`, `refresh_token`, `id_token`, `client_secret`, `passwordconfirmation`, `password_confirmation`, `api_key`) are redacted by default, at any nesting depth. Redaction is recursive through nested objects and arrays, case-insensitive, and replaces values with `[REDACTED]` rather than deleting them.
 
 ## Limitations
 
