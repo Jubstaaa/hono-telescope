@@ -1,3 +1,4 @@
+import { ErrorCode } from '@modelcontextprotocol/sdk/types.js'
 import { Hono } from 'hono'
 import { describe, expect, it } from 'vitest'
 
@@ -8,7 +9,10 @@ import { alsContext } from '../context/als-context.js'
 import { createDashboard } from '../hono/dashboard.js'
 import { Recorder } from '../recorder.js'
 import { memoryStorage } from '../storage/memory-storage.js'
-import { RPC_ERRORS, SUPPORTED_PROTOCOL_VERSIONS } from './protocol.js'
+import {
+    SUPPORTED_PROTOCOL_VERSIONS,
+    UNSUPPORTED_PROTOCOL_VERSION_CODE,
+} from './revision.js'
 
 function build(overrides: TelescopeConfig = {}) {
     const storage = memoryStorage()
@@ -145,7 +149,7 @@ describe('mcp routes', () => {
         })
 
         expect(await response.json()).toMatchObject({
-            error: { code: RPC_ERRORS.parse },
+            error: { code: ErrorCode.ParseError },
             id: null,
         })
     })
@@ -166,7 +170,7 @@ describe('mcp routes', () => {
 
         expect(await response.json()).toMatchObject({
             error: {
-                code: RPC_ERRORS.unsupportedProtocolVersion,
+                code: UNSUPPORTED_PROTOCOL_VERSION_CODE,
                 data: {
                     requested: '1900-01-01',
                     supported: [...SUPPORTED_PROTOCOL_VERSIONS],
@@ -191,10 +195,10 @@ describe('mcp routes', () => {
         ).json()
 
         expect(method).toMatchObject({
-            error: { code: RPC_ERRORS.methodNotFound },
+            error: { code: ErrorCode.MethodNotFound },
         })
         expect(tool).toMatchObject({
-            error: { code: RPC_ERRORS.invalidParams },
+            result: { isError: true, resultType: 'complete' },
         })
     })
 

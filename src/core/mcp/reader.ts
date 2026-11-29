@@ -126,162 +126,157 @@ const requestSummary = (request: IncomingRequestEntry) => ({
 })
 
 export function createMcpReader(recorder: Recorder): McpReader {
-    const children = (parentId: string) =>
-        Promise.all([
-            recorder.findByParent('log', parentId),
-            recorder.findByParent('query', parentId),
-            recorder.findByParent('exception', parentId),
-            recorder.findByParent('outgoing_request', parentId),
+    return {
+        recentExceptions: limit => recentExceptions(recorder, limit),
+        recentRequests: filters => recentRequests(recorder, filters),
+        requestDetail: id => requestDetail(recorder, id),
+        slowQueries: options => slowQueries(recorder, options),
+        stats: () => stats(recorder),
+    }
+}
+
+function children(recorder: Recorder, parentId: string) {
+    return Promise.all([
+        recorder.findByParent('log', parentId),
+        recorder.findByParent('query', parentId),
+        recorder.findByParent('exception', parentId),
+        recorder.findByParent('outgoing_request', parentId),
+    ])
+}
+
+async function exceptionSummary(recorder: Recorder, entry: ExceptionEntry) {
+    const trace = cap(entry.trace, TRACE_CAP)
+    const message = cap(entry.message, MESSAGE_CAP)
+    const base = {
+        class: entry.class,
+        created_at: entry.created_at,
+        id: entry.id,
+        message: message.value,
+        trace: trace.value,
+        ...(trace.truncated || message.truncated
+            ? { truncated: true as const }
+            : {}),
+    }
+
+    if (entry.parent_id === undefined) return base
+
+    const request = await recorder.find('incoming_request', entry.parent_id)
+    if (request === null) return base
+
+    const [logs, queries, , outgoing] = await children(
+        recorder,
+        entry.parent_id
+    )
+
+    return {
+        ...base,
+        logs: logs.map(logSummary),
+        outgoing: outgoing.map(outgoingSummary),
+        queries: queries.map(querySummary),
+        request: requestSummary(request),
+    }
+}
+
+async function recentExceptions(recorder: Recorder, limit: number) {
+    const entries = await recorder.list('exception', { limit })
+    const exceptions = await Promise.all(
+        entries.map(entry => exceptionSummary(recorder, entry))
+    )
+
+    return { exceptions }
+}
+
+async function recentRequests(
+    recorder: Recorder,
+    { limit, minDuration, minStatus, status, uriContains }: RequestFilters
+) {
+    const { matches, scanLimitReached, scanned } = await scanAll(
+        recorder,
+        'incoming_request',
+        entry =>
+            (status === undefined || entry.response_status === status) &&
+            (minStatus === undefined || entry.response_status >= minStatus) &&
+            (minDuration === undefined || entry.duration >= minDuration) &&
+            (uriContains === undefined || entry.uri.includes(uriContains))
+    )
+
+    const requests = await Promise.all(
+        matches.slice(0, limit).map(async entry => {
+            const [logs, queries, exceptions, outgoing] = await children(
+                recorder,
+                entry.id
+            )
+
+            return {
+                ...requestSummary(entry),
+                counts: {
+                    exceptions: exceptions.length,
+                    logs: logs.length,
+                    outgoing: outgoing.length,
+                    queries: queries.length,
+                },
+            }
+        })
+    )
+
+    return { requests, scanLimitReached, scanned }
+}
+
+async function requestDetail(recorder: Recorder, id: string) {
+    const request = await recorder.find('incoming_request', id)
+    if (request === null) return null
+
+    const [logs, queries, exceptions, outgoing] = await children(recorder, id)
+
+    return { request: { ...request, exceptions, logs, outgoing, queries } }
+}
+
+async function slowQueries(
+    recorder: Recorder,
+    { limit, minMs }: { limit: number; minMs: number }
+) {
+    const { matches, scanLimitReached, scanned } = await scanAll(
+        recorder,
+        'query',
+        entry => entry.time >= minMs
+    )
+
+    const slowest = [...matches].sort((a, b) => b.time - a.time).slice(0, limit)
+
+    const queries = await Promise.all(
+        slowest.map(async entry => {
+            const summary = querySummary(entry)
+            if (entry.parent_id === undefined) return summary
+
+            const request = await recorder.find(
+                'incoming_request',
+                entry.parent_id
+            )
+
+            return request === null
+                ? summary
+                : { ...summary, request: requestSummary(request) }
+        })
+    )
+
+    return { queries, scanLimitReached, scanned }
+}
+
+async function stats(recorder: Recorder) {
+    const [incomingRequests, outgoingRequests, exceptions, queries, logs] =
+        await Promise.all([
+            recorder.count('incoming_request'),
+            recorder.count('outgoing_request'),
+            recorder.count('exception'),
+            recorder.count('query'),
+            recorder.count('log'),
         ])
 
     return {
-        async recentExceptions(limit) {
-            const entries = await recorder.list('exception', { limit })
-
-            const exceptions = await Promise.all(
-                entries.map(async (entry: ExceptionEntry) => {
-                    const trace = cap(entry.trace, TRACE_CAP)
-                    const message = cap(entry.message, MESSAGE_CAP)
-                    const base = {
-                        class: entry.class,
-                        created_at: entry.created_at,
-                        id: entry.id,
-                        message: message.value,
-                        trace: trace.value,
-                        ...(trace.truncated || message.truncated
-                            ? { truncated: true as const }
-                            : {}),
-                    }
-
-                    if (entry.parent_id === undefined) return base
-
-                    const request = await recorder.find(
-                        'incoming_request',
-                        entry.parent_id
-                    )
-                    if (request === null) return base
-
-                    const [logs, queries, , outgoing] = await children(
-                        entry.parent_id
-                    )
-
-                    return {
-                        ...base,
-                        logs: logs.map(logSummary),
-                        outgoing: outgoing.map(outgoingSummary),
-                        queries: queries.map(querySummary),
-                        request: requestSummary(request),
-                    }
-                })
-            )
-
-            return { exceptions }
-        },
-
-        async recentRequests({
-            limit,
-            minDuration,
-            minStatus,
-            status,
-            uriContains,
-        }) {
-            const { matches, scanLimitReached, scanned } = await scanAll(
-                recorder,
-                'incoming_request',
-                entry =>
-                    (status === undefined ||
-                        entry.response_status === status) &&
-                    (minStatus === undefined ||
-                        entry.response_status >= minStatus) &&
-                    (minDuration === undefined ||
-                        entry.duration >= minDuration) &&
-                    (uriContains === undefined ||
-                        entry.uri.includes(uriContains))
-            )
-
-            const requests = await Promise.all(
-                matches.slice(0, limit).map(async entry => {
-                    const [logs, queries, exceptions, outgoing] =
-                        await children(entry.id)
-
-                    return {
-                        ...requestSummary(entry),
-                        counts: {
-                            exceptions: exceptions.length,
-                            logs: logs.length,
-                            outgoing: outgoing.length,
-                            queries: queries.length,
-                        },
-                    }
-                })
-            )
-
-            return { requests, scanLimitReached, scanned }
-        },
-
-        async requestDetail(id) {
-            const request = await recorder.find('incoming_request', id)
-            if (request === null) return null
-
-            const [logs, queries, exceptions, outgoing] = await children(id)
-
-            return {
-                request: { ...request, exceptions, logs, outgoing, queries },
-            }
-        },
-
-        async slowQueries({ limit, minMs }) {
-            const { matches, scanLimitReached, scanned } = await scanAll(
-                recorder,
-                'query',
-                entry => entry.time >= minMs
-            )
-
-            const slowest = [...matches]
-                .sort((a, b) => b.time - a.time)
-                .slice(0, limit)
-
-            const queries = await Promise.all(
-                slowest.map(async entry => {
-                    const summary = querySummary(entry)
-                    if (entry.parent_id === undefined) return summary
-
-                    const request = await recorder.find(
-                        'incoming_request',
-                        entry.parent_id
-                    )
-
-                    return request === null
-                        ? summary
-                        : { ...summary, request: requestSummary(request) }
-                })
-            )
-
-            return { queries, scanLimitReached, scanned }
-        },
-
-        async stats() {
-            const [
-                incomingRequests,
-                outgoingRequests,
-                exceptions,
-                queries,
-                logs,
-            ] = await Promise.all([
-                recorder.count('incoming_request'),
-                recorder.count('outgoing_request'),
-                recorder.count('exception'),
-                recorder.count('query'),
-                recorder.count('log'),
-            ])
-
-            return {
-                exceptions: { total: exceptions },
-                incomingRequests: { total: incomingRequests },
-                logs: { total: logs },
-                outgoingRequests: { total: outgoingRequests },
-                queries: { total: queries },
-            }
-        },
+        exceptions: { total: exceptions },
+        incomingRequests: { total: incomingRequests },
+        logs: { total: logs },
+        outgoingRequests: { total: outgoingRequests },
+        queries: { total: queries },
     }
 }

@@ -1,7 +1,6 @@
+import { ErrorCode } from '@modelcontextprotocol/sdk/types.js'
 import { createInterface } from 'node:readline'
 import { Readable } from 'node:stream'
-
-import { RPC_ERRORS, rpcError } from '../core/mcp/protocol.js'
 
 export interface PostResult {
     body: string
@@ -60,7 +59,13 @@ function fail(io: StdioBridgeIo, line: string, message: string): void {
     const id = requestId(line)
     if (id === null) return
 
-    io.writeLine(JSON.stringify(rpcError(id, RPC_ERRORS.internal, message)))
+    io.writeLine(
+        JSON.stringify({
+            error: { code: ErrorCode.InternalError, message },
+            id,
+            jsonrpc: '2.0',
+        })
+    )
 }
 
 async function relay(io: StdioBridgeIo, line: string): Promise<void> {

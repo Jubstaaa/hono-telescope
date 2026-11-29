@@ -8,7 +8,7 @@ and your coding agent reads the running application's telemetry directly — the
 the request that produced it, and the queries that ran — instead of being handed a pasted stack
 trace. Nothing else in the Hono ecosystem does that.
 
-Zero runtime dependencies. Works on Node.js and Bun.
+Two runtime dependencies (the official MCP SDK and Zod; Hono is a peer). Works on Node.js, Bun and edge runtimes such as Cloudflare Workers.
 
 ![The Telescope dashboard: a request list, one request with the queries it ran, the failed query marked with the driver's own error, and an exception with its stack trace](https://raw.githubusercontent.com/jubstaaa/hono-telescope/main/.github/telescope.gif)
 
@@ -38,7 +38,7 @@ Zero runtime dependencies. Works on Node.js and Bun.
 - ⚡ **High Performance** - Minimal overhead with efficient memory management
 - 🌐 **Bun & Node.js** - Works with both runtimes seamlessly
 - 🗂️ **Multiple Database Support** - Integrates with popular database libraries
-- ⚙️ **Zero Runtime Dependencies** - Depends only on Hono (peer dependency)
+- ⚙️ **Official MCP SDK** - The MCP endpoint is served by `@modelcontextprotocol/sdk`; Hono is the only peer dependency
 
 **Planned Features (Roadmap):**
 
@@ -87,11 +87,11 @@ export default app
 
 Visit `/telescope`. Telescope is on by default outside production and off inside it.
 
-> 📋 **Complete Example**: See [src/example/index.ts](./src/example/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
+> 📋 **Complete Example**: See [examples/basic/index.ts](./examples/basic/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
 
 ## Live demo
 
-A hosted instance of [the example app](./src/example/index.ts), deployed from `main`. No installation needed.
+A hosted instance of [the example app](./examples/basic/index.ts), deployed from `main`. No installation needed.
 
 **[📊 Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
 
@@ -140,9 +140,12 @@ All five are read-only; there is no tool that clears or writes telemetry. `minSt
 the one worth remembering — a handler that returns an error status without throwing records no
 exception, so that filter is the only way to find those failures.
 
-The transport is the current Streamable HTTP revision (`2026-07-28`), with `2025-11-25` still
-accepted for older clients. `GET` and `DELETE` answer `405`: this revision has no SSE stream
-and no sessions.
+The endpoint is served by the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk)
+through its Web-standard Streamable HTTP transport, stateless and JSON-only, so it runs on Node.js,
+Bun and Cloudflare Workers alike. The `2026-07-28` revision is still accepted on top of the
+SDK's own revisions (`2025-11-25` and older), until the SDK supports it itself. `GET` and `DELETE`
+answer `405`: there is no SSE stream and no session. A call with invalid arguments or an unknown
+tool comes back as a tool result with `isError: true`, as the SDK reports it.
 
 ### Clients that only speak stdio
 
@@ -434,7 +437,7 @@ This starts the example Hono application with hot reload at `http://localhost:30
 Test all endpoints at once with the test script:
 
 ```bash
-bash src/example/test-all-endpoints.sh
+bash examples/basic/test-all-endpoints.sh
 ```
 
 This will automatically test all endpoints and populate the dashboard with data.

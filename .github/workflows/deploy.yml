@@ -48,6 +48,7 @@ jobs:
             - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
               with:
                   context: .
+                  file: examples/basic/Dockerfile
                   push: true
                   tags: ${{ steps.meta.outputs.tags }}
                   labels: ${{ steps.meta.outputs.labels }}
@@ -74,23 +75,24 @@ jobs:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-                  sparse-checkout: docker-compose.yml
+                  sparse-checkout: examples/basic/docker-compose.yml
                   sparse-checkout-cone-mode: false
             - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            - uses: Jubstaaa/deploy-actions/ssh@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
+            - uses: Jubstaaa/deploy-actions/ssh@bbf771c39e028fce882239cb12d897e14decae60 # v2.6.0
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@8ee51da13cf7b97f4434c8fe03082f108606dbd5 # v2.5.0
+            - uses: Jubstaaa/deploy-actions/compose@bbf771c39e028fce882239cb12d897e14decae60 # v2.6.0
               with:
                   app-dir: /opt/hono-telescope
                   container: hono-telescope
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.IMAGE_TAG }}
                   health-url: http://127.0.0.1:3006/
+                  compose-file: examples/basic/docker-compose.yml

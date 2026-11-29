@@ -30,33 +30,16 @@ export function parseStdioArgs(
         return failure(error instanceof Error ? error.message : String(error))
     }
 
-    const headers: Record<string, string> = {}
-    for (const raw of [env.TELESCOPE_HEADER, ...(values.header ?? [])]) {
-        if (raw === undefined) continue
-        const problem = addHeader(headers, raw)
-        if (problem !== undefined) return failure(problem)
-    }
+    const headers = collectHeaders([
+        env.TELESCOPE_HEADER,
+        ...(values.header ?? []),
+    ])
+    if (typeof headers === 'string') return failure(headers)
 
-    const url = values.url ?? env.TELESCOPE_URL
+    const url = checkUrl(values.url ?? env.TELESCOPE_URL)
+    if (url.problem !== undefined) return failure(url.problem)
 
-    if (url === undefined || url.length === 0) {
-        return failure(
-            'no telescope endpoint given: pass --url or set TELESCOPE_URL'
-        )
-    }
-
-    let parsed: URL
-    try {
-        parsed = new URL(url)
-    } catch {
-        return failure(`could not parse the url "${url}"`)
-    }
-
-    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
-        return failure(`the url "${url}" must start with http:// or https://`)
-    }
-
-    return { args: { headers, url }, ok: true }
+    return { args: { headers, url: url.value }, ok: true }
 }
 
 function addHeader(
@@ -74,4 +57,43 @@ function addHeader(
     headers[name] = value
 
     return undefined
+}
+
+function checkUrl(
+    url: string | undefined
+): { problem: string; value?: never } | { problem?: never; value: string } {
+    if (url === undefined || url.length === 0) {
+        return {
+            problem:
+                'no telescope endpoint given: pass --url or set TELESCOPE_URL',
+        }
+    }
+
+    let parsed: URL
+    try {
+        parsed = new URL(url)
+    } catch {
+        return { problem: `could not parse the url "${url}"` }
+    }
+
+    if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') {
+        return {
+            problem: `the url "${url}" must start with http:// or https://`,
+        }
+    }
+
+    return { value: url }
+}
+
+function collectHeaders(
+    raws: (string | undefined)[]
+): Record<string, string> | string {
+    const headers: Record<string, string> = {}
+    for (const raw of raws) {
+        if (raw === undefined) continue
+        const problem = addHeader(headers, raw)
+        if (problem !== undefined) return problem
+    }
+
+    return headers
 }

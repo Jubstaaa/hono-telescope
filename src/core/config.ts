@@ -78,11 +78,7 @@ export function resolveConfig(config: TelescopeConfig = {}): ResolvedConfig {
     )
 
     return {
-        capture: {
-            maxBodySize: config.capture?.maxBodySize ?? DEFAULT_MAX_BODY_SIZE,
-            requestBody: config.capture?.requestBody ?? true,
-            responseBody: config.capture?.responseBody ?? true,
-        },
+        capture: resolveCapture(config.capture),
         context: config.context ?? alsContext(),
         dashboard: {
             auth: config.dashboard?.auth,
@@ -91,10 +87,7 @@ export function resolveConfig(config: TelescopeConfig = {}): ResolvedConfig {
         enabled: config.enabled ?? process.env.NODE_ENV !== 'production',
         ignorePaths: [...(config.ignorePaths ?? IGNORED_PATHS), dashboardPath],
         ignoreStaticAssets: config.ignoreStaticAssets ?? true,
-        redact: {
-            bodyKeys: config.redact?.bodyKeys ?? [...DEFAULT_REDACT_BODY_KEYS],
-            headers: config.redact?.headers ?? [...DEFAULT_REDACT_HEADERS],
-        },
+        redact: resolveRedact(config.redact),
         storage: config.storage ?? memoryStorage(),
     }
 }
@@ -104,4 +97,19 @@ function normalisePath(path: string): string {
     return withLeading.length > 1
         ? withLeading.replace(/\/+$/, '')
         : withLeading
+}
+
+function resolveCapture(capture: TelescopeConfig['capture']): CaptureConfig {
+    return {
+        maxBodySize: capture?.maxBodySize ?? DEFAULT_MAX_BODY_SIZE,
+        requestBody: capture?.requestBody ?? true,
+        responseBody: capture?.responseBody ?? true,
+    }
+}
+
+function resolveRedact(redact: TelescopeConfig['redact']): RedactConfig {
+    return {
+        bodyKeys: redact?.bodyKeys ?? [...DEFAULT_REDACT_BODY_KEYS],
+        headers: redact?.headers ?? [...DEFAULT_REDACT_HEADERS],
+    }
 }
