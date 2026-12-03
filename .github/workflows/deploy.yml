@@ -72,27 +72,18 @@ jobs:
         steps:
             - name: Validate the tag
               run: '[[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }'
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-                  sparse-checkout: examples/basic/docker-compose.yml
-                  sparse-checkout-cone-mode: false
             - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            - uses: Jubstaaa/deploy-actions/ssh@859621ddce2e62e26ea282f0c8f0c680c37fe517 # v2.7.0
+            - uses: Jubstaaa/deploy-actions/ssh@7a524d64ab44cd587244138831bdbd190002fc85 # v3.0.0
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@859621ddce2e62e26ea282f0c8f0c680c37fe517 # v2.7.0
+            - uses: Jubstaaa/deploy-actions/compose@7a524d64ab44cd587244138831bdbd190002fc85 # v3.0.0
               with:
-                  app-dir: /opt/hono-telescope
-                  container: hono-telescope
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.IMAGE_TAG }}
-                  health-url: http://127.0.0.1:3006/
-                  compose-file: examples/basic/docker-compose.yml
