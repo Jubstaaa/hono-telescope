@@ -16,6 +16,9 @@ RUN bun run build:version \
     && bun build examples/basic/index.ts --target=bun --outfile=server.js
 
 FROM oven/bun:1.4.5-alpine AS runner
+# Upgrade every base package: a fixed CVE (openssl, busybox, ...) reaches the image on
+# the next build instead of waiting for a new base digest.
+RUN apk upgrade --no-cache
 WORKDIR /app
 ENV NODE_ENV=production
 ENV PORT=3000
