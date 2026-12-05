@@ -55,7 +55,7 @@ jobs:
                   labels: ${{ steps.meta.outputs.labels }}
                   cache-from: type=gha
                   cache-to: type=gha,mode=max
-            - uses: Jubstaaa/deploy-actions/image-scan@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
+            - uses: Jubstaaa/deploy-actions/image-scan@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
               with:
                   image: ${{ env.IMAGE }}:${{ github.sha }}
             - name: Push the SHA tag
@@ -83,13 +83,13 @@ jobs:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            - uses: Jubstaaa/deploy-actions/ssh@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
+            - uses: Jubstaaa/deploy-actions/ssh@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: ${{ secrets.DO_USER }}
                   key: ${{ secrets.DO_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
+            - uses: Jubstaaa/deploy-actions/compose@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
               with:
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.IMAGE_TAG }}
