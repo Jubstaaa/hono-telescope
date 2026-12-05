@@ -8,5 +8,6 @@ permissions: {}
 
 jobs:
     title:
-        permissions: {}
-        uses: Jubstaaa/deploy-actions/.github/workflows/pr-title.yml@cdab42599d456e573bb647730845118f3fdc415f # v3.3.0
+        permissions:
+            pull-requests: read
+        uses: Jubstaaa/deploy-actions/.github/workflows/pr-title.yml@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
