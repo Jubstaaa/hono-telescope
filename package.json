@@ -24,7 +24,7 @@
     },
     "repository": {
         "type": "git",
-        "url": "https://github.com/Jubstaaa/hono-telescope.git"
+        "url": "git+https://github.com/Jubstaaa/hono-telescope.git"
     },
     "funding": [
         {
@@ -57,7 +57,7 @@
     "main": "./dist/index.js",
     "types": "./dist/index.d.ts",
     "bin": {
-        "hono-telescope": "./dist/cli/index.js"
+        "hono-telescope": "dist/cli/index.js"
     },
     "files": [
         "dist",
