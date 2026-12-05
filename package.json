@@ -1,6 +1,6 @@
 {
     "name": "hono-telescope",
-    "version": "1.2.6",
+    "version": "1.2.7",
     "private": false,
     "description": "Laravel Telescope-style debugging for Hono, with an MCP server so AI coding agents can read your app's live requests, exceptions and queries.",
     "keywords": [

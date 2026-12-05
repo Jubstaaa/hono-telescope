@@ -20,6 +20,14 @@
 * Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
   lint configuration so tooling files are type-checked without reaching `dist`.
 
+## [1.2.7](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.6...v1.2.7) (2026-12-05)
+
+
+### Bug Fixes
+
+* **deps:** move cross-spawn past GHSA-w3gc-668g-rf8f ([#112](https://github.com/Jubstaaa/hono-telescope/issues/112)) ([582335c](https://github.com/Jubstaaa/hono-telescope/commit/582335cffcf9415812efb4a3036b92119bb3873b))
+* **deps:** update cross-spawn to 7.1 for GHSA-ghv9-86vm-4v8m ([#102](https://github.com/Jubstaaa/hono-telescope/issues/102)) ([0ff4bd3](https://github.com/Jubstaaa/hono-telescope/commit/0ff4bd3b6829730d87fee3577d4769edf5b74b6c))
+
 ## [1.2.6](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.5...v1.2.6) (2026-11-29)
 
 
