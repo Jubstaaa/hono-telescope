@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@d635ffd5b122794733a51119d9b2a4cd92805b3c # v3.1.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
         with:
             build: false
             node-version-file: .node-version
@@ -35,12 +35,11 @@ jobs:
             - run: bun run publishBuild
 
     check:
+        if: always()
         needs: [gate, dist]
-        if: ${{ !cancelled() }}
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
-            - env:
-                  GATE_RESULT: ${{ needs.gate.result }}
-                  DIST_RESULT: ${{ needs.dist.result }}
-              run: test "$GATE_RESULT" = success && test "$DIST_RESULT" = success
+            - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
+              with:
+                  jobs: ${{ toJSON(needs) }}
