@@ -1,8 +1,5 @@
 #!/bin/bash
 
-# 🧪 Hono Telescope - All Endpoints Test Script
-# This script tests all endpoints and shows the results
-
 BASE_URL="http://localhost:3000"
 TOTAL_TESTS=0
 SUCCESSFUL_TESTS=0
@@ -14,7 +11,6 @@ echo "Base URL: $BASE_URL"
 echo "Time: $(date)"
 echo ""
 
-# Test function
 test_endpoint() {
     local method=$1
     local path=$2
@@ -45,7 +41,6 @@ test_endpoint() {
     end_time=$(python3 -c "import time; print(int(time.time() * 1000))")
     duration=$((end_time - start_time))
     
-    # Extract last line (HTTP status code)
     http_code=$(echo "$response" | tail -n1)
     response_body=$(echo "$response" | head -n -1)
     
@@ -57,7 +52,6 @@ test_endpoint() {
         FAILED_TESTS=$((FAILED_TESTS + 1))
     fi
     
-    # Truncate and show response
     if [ ${#response_body} -gt 100 ]; then
         echo "   📄 Response: ${response_body:0:100}..."
     else
@@ -65,28 +59,24 @@ test_endpoint() {
     fi
     
     echo ""
-    sleep 0.5  # Short wait for rate limiting
+    sleep 0.5
 }
 
 echo "🧪 Starting Endpoint Tests..."
 echo ""
 
-# Main endpoints
 test_endpoint "GET" "/" "Homepage"
 test_endpoint "GET" "/api/users" "List all users"
 test_endpoint "GET" "/api/users/1" "Get user with ID=1"
 test_endpoint "POST" "/api/users" "Create new user" '{"name":"Test User","email":"test@example.com","username":"testuser"}'
 
-# Test endpoints
 test_endpoint "GET" "/api/error" "Error test"
 test_endpoint "GET" "/api/slow" "Slow endpoint test"
 test_endpoint "POST" "/api/import-users" "Import users"
 
-# Axios test endpoints
 test_endpoint "GET" "/api/axios-test" "Axios outgoing requests test"
 test_endpoint "GET" "/api/mixed-clients-test" "Mixed HTTP clients test (fetch + axios)"
 
-# Telescope endpoints
 test_endpoint "GET" "/telescope" "Telescope Dashboard"
 test_endpoint "GET" "/telescope/api/stats" "Telescope Stats API"
 test_endpoint "GET" "/telescope/api/entries" "Telescope Entries API"
