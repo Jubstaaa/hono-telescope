@@ -24,48 +24,19 @@ Two runtime dependencies (the official MCP SDK and Zod; Hono is a peer). Works o
 
 ## Features
 
-**Currently Available:**
-
-- **MCP Server** - The dashboard endpoint doubles as a Model Context Protocol server, so an AI agent can read live requests, exceptions and queries with five read-only tools
-- **HTTP Request Monitoring** - Track incoming requests with headers, payloads and response bodies, and outgoing `fetch` calls with headers, payloads and responses
-- **Exception Tracking** - Capture and monitor application errors with stack traces
-- **Log Monitoring** - Monitor console logs with different severity levels
-- **Database Query Monitoring** - Explicit per-client instrumentation for Prisma, Sequelize, MongoDB, and Bun SQLite with execution time
-- **Beautiful Dashboard** - Modern React-based web interface with real-time updates
-- **Zero Configuration** - Works out of the box with sensible defaults
-- **Tagging System** - Organize entries with custom tags and context
-- **TypeScript Support** - Full type definitions and type safety
-- **High Performance** - Minimal overhead with efficient memory management
-- **Bun & Node.js** - Works with both runtimes seamlessly
-- **Multiple Database Support** - Integrates with popular database libraries
-- **Official MCP SDK** - The MCP endpoint is served by `@modelcontextprotocol/sdk`; Hono is the only peer dependency
-
-**Planned Features (Roadmap):**
-
-- **Data Export** - Export monitored data in multiple formats (JSON, CSV)
-- **Alerts & Notifications** - Real-time alerts for errors and performance issues
-- **Analytics & Reporting** - Advanced analytics and historical data analysis
-- **Authentication & Authorization** - Dashboard access control beyond basic auth
-- **Multi-Tenancy Support** - Support for multiple isolated projects
-- **Plugin System** - Extensible plugin architecture for custom integrations
-- **Data Persistence** - Optional database storage for long-term monitoring
+- **MCP server**: the dashboard endpoint doubles as a Model Context Protocol server, so an AI agent can read live requests, exceptions and queries through five read-only tools (official MCP SDK; Hono is the only peer dependency).
+- **HTTP monitoring**: incoming requests and outgoing `fetch` calls with headers, payloads and responses.
+- **Exceptions and logs**: errors with stack traces and console output by level.
+- **Database queries**: explicit per-client instrumentation for Prisma, Sequelize, MongoDB and Bun SQLite, with timings and failed queries.
+- **Dashboard**: a React interface with live updates and tags.
+- **Defaults that work**: zero configuration, small overhead, Bun and Node.js, full TypeScript types.
 
 ## Getting started
 
 ### Installation
 
 ```bash
-# Using npm
-npm install hono-telescope
-
-# Using yarn
-yarn add hono-telescope
-
-# Using pnpm
-pnpm add hono-telescope
-
-# Using bun
-bun add hono-telescope
+npm install hono-telescope   # or: bun add hono-telescope
 ```
 
 ### Quick start
@@ -87,15 +58,13 @@ export default app
 
 Visit `/telescope`. Telescope is on by default outside production and off inside it.
 
-> **Complete Example**: See [examples/basic/index.ts](./examples/basic/index.ts) for a full working example with all Telescope features including database query monitoring, external request tracking, and error handling.
+A full example with every feature is in [examples/basic/index.ts](./examples/basic/index.ts).
 
 ## Live demo
 
-A hosted instance of [the example app](./examples/basic/index.ts), deployed from `main`. No installation needed.
+A hosted instance of [the example app](./examples/basic/index.ts), deployed from `main`; call a few endpoints and watch the entries appear.
 
 **[Open the dashboard](https://hono-telescope.ilkerbalcilar.com/telescope)** — API base: `https://hono-telescope.ilkerbalcilar.com`
-
-Hit a few endpoints and watch the entries appear:
 
 ```bash
 BASE=https://hono-telescope.ilkerbalcilar.com
@@ -111,8 +80,6 @@ curl $BASE/api/error                # exception recorded as a child of its reque
 
 The demo runs with `memoryStorage({ maxEntries: 500 })` and no dashboard auth, so entries are
 public, capped at 500 and gone on restart. Don't send anything you wouldn't publish.
-
----
 
 ## MCP Server
 
@@ -140,12 +107,8 @@ All five are read-only; there is no tool that clears or writes telemetry. `minSt
 the one worth remembering — a handler that returns an error status without throwing records no
 exception, so that filter is the only way to find those failures.
 
-The endpoint is served by the official [`@modelcontextprotocol/sdk`](https://github.com/modelcontextprotocol/typescript-sdk)
-through its Web-standard Streamable HTTP transport, stateless and JSON-only, so it runs on Node.js,
-Bun and Cloudflare Workers alike. The `2026-07-28` revision is still accepted on top of the
-SDK's own revisions (`2025-11-25` and older), until the SDK supports it itself. `GET` and `DELETE`
-answer `405`: there is no SSE stream and no session. A call with invalid arguments or an unknown
-tool comes back as a tool result with `isError: true`, as the SDK reports it.
+The endpoint is the official MCP SDK's Web-standard Streamable HTTP transport, stateless and
+JSON-only, so it runs on Node.js, Bun and Cloudflare Workers; `GET` and `DELETE` answer `405`.
 
 ### Clients that only speak stdio
 
@@ -179,9 +142,7 @@ npx -y hono-telescope mcp-stdio --url https://example.com/telescope/mcp \
   --header "Authorization: Basic $(printf 'user:pass' | base64)"
 ```
 
-The bridge forwards; it does not implement the protocol a second time. Your app stays the only
-place that answers MCP, so the bridge adds no tools, no session state and no new dependency —
-and it needs the app to already be running.
+The bridge only forwards to the endpoint of your running app; it adds no tools or state.
 
 > **The MCP endpoint exposes exactly what the dashboard exposes** — request and response
 > bodies, headers and SQL — to whatever agent you connect. It is covered by `dashboard.auth`
@@ -191,51 +152,11 @@ and it needs the app to already be running.
 ## Configuration
 
 ```typescript
-import {
-    createTelescope,
-    memoryStorage,
-    alsContext,
-    consoleCollector,
-} from 'hono-telescope'
-
 const telescope = createTelescope({
-    enabled: process.env.NODE_ENV !== 'production',
-    storage: memoryStorage({ maxEntries: 1000 }),
-    context: alsContext(),
-    collectors: [consoleCollector()],
-    dashboardPath: '/telescope',
     ignorePaths: ['/health'],
-    ignoreStaticAssets: true,
-    capture: {
-        requestBody: true,
-        responseBody: true,
-        maxBodySize: 65536,
-    },
-    redact: {
-        headers: [
-            'authorization',
-            'cookie',
-            'set-cookie',
-            'x-api-key',
-            'proxy-authorization',
-        ],
-        bodyKeys: [
-            'password',
-            'token',
-            'secret',
-            'apikey',
-            'authorization',
-            'access_token',
-            'refresh_token',
-            'id_token',
-            'client_secret',
-            'passwordconfirmation',
-            'password_confirmation',
-            'api_key',
-        ],
-    },
+    capture: { maxBodySize: 16_384 },
     dashboard: {
-        auth: { username: 'admin', password: 'telescope' },
+        auth: { username: 'admin', password: process.env.TELESCOPE_PASSWORD! },
     },
 })
 ```
@@ -292,13 +213,8 @@ telescope.instrumentMongo(mongoClient)
 telescope.instrumentBunSqlite(db)
 ```
 
-> **Note**: Automatic database interception was removed in 1.0 because it never worked under Node ESM and captured only raw SQL where it did run. Explicit per-client instrumentation is now required.
-
-A query that fails is recorded too, marked `failed` with the client's own error message, so a
-failed command is distinguishable from a slow one in the dashboard and over MCP. This covers
-Prisma, MongoDB and Bun SQLite. **Sequelize is the exception**: it is instrumented through the
-`afterQuery` hook, which does not appear to run when a query fails, so failed Sequelize queries
-are currently not recorded at all. Fixing that needs verification against a real Sequelize.
+A failed query is recorded as `failed` with the client's error for Prisma, MongoDB and Bun SQLite.
+Sequelize's `afterQuery` hook does not run on failure, so failed Sequelize queries are not recorded.
 
 Call each `instrument*` method **once per client**. Unlike the collectors, they are not
 idempotent (only `instrumentBunSqlite` guards against double wrapping), so instrumenting the
@@ -341,13 +257,10 @@ Sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-
   the body of a `Request` object passed as the first argument to `fetch`, are skipped and the
   payload stays empty. Reading those would either consume the body the caller is about to send
   or force a `clone()` that can stall on Node.
-- **Streamed responses are not captured.** Responses produced by Hono's `streamText` and
-  `streamSSE` are recorded without a body, so that recording never buffers or delays a stream.
-  Detection relies on the `Transfer-Encoding: chunked` header those helpers set (the bare
-  `stream()` helper sets no content-type, so it is skipped too); a hand-rolled
-  `new Response(readableStream, { headers: { 'content-type': 'text/plain' } })` sets neither
-  header, so it is read and buffered before being recorded. Set `Transfer-Encoding: chunked`
-  or a non-text content type on such a response to opt it out of capture.
+- **Streamed responses are not captured.** Bodies sent with Hono's `streamText`, `streamSSE`
+  and `stream()` are recorded without a body, detected by `Transfer-Encoding: chunked` or a
+  missing content type; a hand-built streaming `Response` with a text content type should set
+  `Transfer-Encoding: chunked` to opt out of buffering.
 - **Request and response bodies larger than `capture.maxBodySize` are recorded as metadata
   only** (`{ truncated: true, size }`), and a non-JSON `text/*` request body is recorded as
   `{ body: text }`. A JSON array body is wrapped so that a recorded body is always an object:
@@ -370,90 +283,15 @@ The suite (a Vitest suite; run it with your own test runner installed) pins the 
 guarantees the dashboard relies on: `list` returns newest first, and `findByParent` returns
 oldest first.
 
-## Upgrading from 0.x
-
-The 1.0 release introduces a new API centered on `createTelescope()`:
-
-**0.x (Old API)**
-
-```typescript
-import { setupTelescope } from 'hono-telescope'
-
-setupTelescope(app, {
-    enabled: true,
-    max_entries: 1000,
-    sanitize_headers: ['authorization'],
-})
-```
-
-**1.0 (New API)**
-
-```typescript
-import { createTelescope, memoryStorage } from 'hono-telescope'
-
-const telescope = createTelescope({
-    storage: memoryStorage({ maxEntries: 1000 }),
-    redact: { headers: ['authorization'] },
-})
-app.use('*', telescope.middleware())
-app.route('/telescope', telescope.dashboard())
-```
-
-**Key changes:**
-
-- `setupTelescope(app, config)` is replaced by `createTelescope(config)` with explicit middleware and dashboard mounting
-- Configuration keys are now camelCase (e.g., `max_entries` → `maxEntries`, `sanitize_headers` → `redact.headers`)
-- Database interception is now explicit per-client; automatic interception was removed
-- Axios interception was removed (axios on Node does not use `fetch`)
-- A request whose handler throws is recorded with the status your own `onError` returned, and the exception is recorded as a child entry of that request
-
 ## Development
-
-### Install and build
-
-First, install dependencies:
 
 ```bash
 bun install
+bun run build                            # also generates the inlined dashboard bundle
+bun run dev                              # TypeScript watcher
+bun run dev:example                      # example app on http://localhost:3000, dashboard at /telescope
+bash examples/basic/test-all-endpoints.sh  # calls every example endpoint to fill the dashboard
 ```
-
-Then build the project for the first time (this also generates the inlined dashboard bundle,
-which is not committed):
-
-```bash
-bun run build
-```
-
-### Running in Development Mode
-
-Start the TypeScript watcher and example app:
-
-**Terminal 1 - TypeScript Compilation (Watch Mode)**
-
-```bash
-bun run dev
-```
-
-This watches for TypeScript changes and compiles them to JavaScript.
-
-**Terminal 2 - Example Application**
-
-```bash
-bun run dev:example
-```
-
-This starts the example Hono application with hot reload at `http://localhost:3000`
-
-- Example API endpoints: `http://localhost:3000/api/...`
-- Dashboard: `http://localhost:3000/telescope`
-
-Test all endpoints at once with the test script:
-
-```bash
-bash examples/basic/test-all-endpoints.sh
-```
-
-This will automatically test all endpoints and populate the dashboard with data.
 
 ## License
 
