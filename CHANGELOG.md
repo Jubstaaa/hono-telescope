@@ -187,7 +187,7 @@ app.use('*', telescope.middleware());
 app.route('/telescope', telescope.dashboard());
 ```
 
-See [Upgrading from 0.x](./README.md#upgrading-from-0x) for the full migration.
+See [Upgrading from 0.x](https://github.com/Jubstaaa/hono-telescope/blob/v1.2.7/README.md#upgrading-from-0x) for the full migration.
 
 ### ⚠ BREAKING CHANGES
 
