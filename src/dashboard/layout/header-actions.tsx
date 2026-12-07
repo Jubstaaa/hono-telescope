@@ -1,17 +1,36 @@
+import type { ReactElement } from 'react'
+
+import { SiGithub } from '@icons-pack/react-simple-icons'
+import { cn } from 'cn'
 import {
-    ArrowLeftOutlined,
-    DeleteOutlined,
-    GithubOutlined,
-    MoonOutlined,
-    RadarChartOutlined,
-    SunOutlined,
-} from '@ant-design/icons'
-import { Button, Popconfirm, Space, theme, Tooltip } from 'antd'
+    ArrowLeftIcon,
+    MoonIcon,
+    RadarIcon,
+    SunIcon,
+    Trash2Icon,
+} from 'lucide-react'
+
+import {
+    AlertDialog,
+    AlertDialogAction,
+    AlertDialogCancel,
+    AlertDialogContent,
+    AlertDialogDescription,
+    AlertDialogFooter,
+    AlertDialogHeader,
+    AlertDialogTitle,
+    AlertDialogTrigger,
+} from '@/dashboard/components/ui/alert-dialog'
+import { Button } from '@/dashboard/components/ui/button'
+import { Spinner } from '@/dashboard/components/ui/spinner'
+import {
+    Tooltip,
+    TooltipContent,
+    TooltipTrigger,
+} from '@/dashboard/components/ui/tooltip'
 
 import { useClearData } from '../hooks/use-entries'
 import { useTheme } from '../theme-context'
-
-const ICON_SIZE = { fontSize: '16px' }
 
 export function BackButton({
     canGoBack,
@@ -20,20 +39,17 @@ export function BackButton({
     canGoBack: boolean
     onBack: () => void
 }) {
-    const { token } = theme.useToken()
-
     return (
-        <Space size="small">
-            <Tooltip title="Back">
-                <Button
-                    aria-label="Back"
-                    disabled={!canGoBack}
-                    icon={<ArrowLeftOutlined />}
-                    onClick={onBack}
-                    style={{ color: token.colorText }}
-                />
-            </Tooltip>
-        </Space>
+        <WithTooltip label="Back">
+            <Button
+                aria-label="Back"
+                disabled={!canGoBack}
+                onClick={onBack}
+                size="icon"
+                variant="outline">
+                <ArrowLeftIcon />
+            </Button>
+        </WithTooltip>
     )
 }
 
@@ -55,38 +71,55 @@ export function ClearDataButton({
     }
 
     return (
-        <Popconfirm
-            cancelText="Cancel"
-            description="Every recorded request, query, log and exception is deleted. This cannot be undone."
-            okButtonProps={{ danger: true }}
-            okText="Clear everything"
-            onConfirm={() => {
-                void handleClear()
-            }}
-            title="Clear all data?">
-            <Tooltip title="Clear all data">
-                <Button
-                    aria-label="Clear all data"
-                    danger
-                    disabled={isLoading}
-                    icon={<DeleteOutlined style={ICON_SIZE} />}
-                    loading={isLoading}
-                />
-            </Tooltip>
-        </Popconfirm>
+        <AlertDialog>
+            <WithTooltip label="Clear all data">
+                <AlertDialogTrigger asChild>
+                    <Button
+                        aria-label="Clear all data"
+                        className="text-destructive"
+                        disabled={isLoading}
+                        size="icon"
+                        variant="outline">
+                        {isLoading ? <Spinner /> : <Trash2Icon />}
+                    </Button>
+                </AlertDialogTrigger>
+            </WithTooltip>
+            <AlertDialogContent>
+                <AlertDialogHeader>
+                    <AlertDialogTitle>Clear all data?</AlertDialogTitle>
+                    <AlertDialogDescription>
+                        Every recorded request, query, log and exception is
+                        deleted. This cannot be undone.
+                    </AlertDialogDescription>
+                </AlertDialogHeader>
+                <AlertDialogFooter>
+                    <AlertDialogCancel>Cancel</AlertDialogCancel>
+                    <AlertDialogAction
+                        onClick={() => {
+                            void handleClear()
+                        }}
+                        variant="destructive">
+                        Clear everything
+                    </AlertDialogAction>
+                </AlertDialogFooter>
+            </AlertDialogContent>
+        </AlertDialog>
     )
 }
 
 export function GithubButton() {
     return (
-        <Tooltip title="View the project on GitHub">
-            <Button
-                aria-label="View the project on GitHub"
-                href="https://github.com/Jubstaaa/hono-telescope"
-                icon={<GithubOutlined style={ICON_SIZE} />}
-                target="_blank"
-            />
-        </Tooltip>
+        <WithTooltip label="View the project on GitHub">
+            <Button asChild size="icon" variant="outline">
+                <a
+                    aria-label="View the project on GitHub"
+                    href="https://github.com/Jubstaaa/hono-telescope"
+                    rel="noreferrer"
+                    target="_blank">
+                    <SiGithub />
+                </a>
+            </Button>
+        </WithTooltip>
     )
 }
 
@@ -97,36 +130,29 @@ export function LiveModeButton({
     liveMode: boolean
     onToggle: () => void
 }) {
-    const { token } = theme.useToken()
-    const color = liveMode ? token.colorPrimary : token.colorText
-    const label = liveMode ? 'Turn off live mode' : 'Turn on live mode'
-
     return (
-        <Tooltip
-            title={
+        <WithTooltip
+            label={
                 liveMode
                     ? 'Live mode is on — refreshing every second'
                     : 'Turn on live mode'
             }>
             <Button
-                aria-label={label}
-                icon={
-                    <RadarChartOutlined
-                        className={liveMode ? 'live-mode-pulse' : ''}
-                        style={
-                            {
-                                '--live-color': color,
-                                'color': color,
-                                'fontSize': '16px',
-                            } as React.CSSProperties & {
-                                '--live-color': string
-                            }
-                        }
-                    />
+                aria-label={
+                    liveMode ? 'Turn off live mode' : 'Turn on live mode'
                 }
+                aria-pressed={liveMode}
                 onClick={onToggle}
-            />
-        </Tooltip>
+                size="icon"
+                variant="outline">
+                <RadarIcon
+                    className={cn(
+                        liveMode &&
+                            'animate-live-pulse text-blue-600 dark:text-blue-400'
+                    )}
+                />
+            </Button>
+        </WithTooltip>
     )
 }
 
@@ -135,18 +161,29 @@ export function ThemeButton() {
     const label = isDark ? 'Switch to light mode' : 'Switch to dark mode'
 
     return (
-        <Tooltip title={label}>
+        <WithTooltip label={label}>
             <Button
                 aria-label={label}
-                icon={
-                    isDark ? (
-                        <SunOutlined style={ICON_SIZE} />
-                    ) : (
-                        <MoonOutlined style={ICON_SIZE} />
-                    )
-                }
                 onClick={toggleTheme}
-            />
+                size="icon"
+                variant="outline">
+                {isDark ? <SunIcon /> : <MoonIcon />}
+            </Button>
+        </WithTooltip>
+    )
+}
+
+function WithTooltip({
+    children,
+    label,
+}: {
+    children: ReactElement
+    label: string
+}) {
+    return (
+        <Tooltip>
+            <TooltipTrigger asChild>{children}</TooltipTrigger>
+            <TooltipContent>{label}</TooltipContent>
         </Tooltip>
     )
 }

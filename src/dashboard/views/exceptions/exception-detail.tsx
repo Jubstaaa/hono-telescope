@@ -1,105 +1,63 @@
-import { Alert, Card, Descriptions, Flex, Grid, theme, Typography } from 'antd'
-import { Link, useParams } from 'react-router'
+import { useParams } from 'react-router'
 
 import type { ExceptionDetailResponse } from '@/core/hono/dashboard-api'
 
-import { JsonViewer } from '@/dashboard/components/json-viewer'
+import { JsonCard } from '@/dashboard/components/json-viewer'
 import Loader from '@/dashboard/components/loader'
+import {
+    CodeText,
+    DescriptionItem,
+    DescriptionList,
+    DetailPage,
+    ErrorAlert,
+    ParentLink,
+    TitledCard,
+} from '@/dashboard/components/page'
 import { ExceptionTag } from '@/dashboard/components/tags'
 import { formatDate } from '@/dashboard/format'
 import { useDetail } from '@/dashboard/hooks/use-entries'
 
-const { Text, Title } = Typography
-const { useBreakpoint } = Grid
-
 export const ExceptionDetail = () => {
     const { id } = useParams<{ id: string }>()
-    const { token } = theme.useToken()
-    const screens = useBreakpoint()
     const {
         data: entry,
         error,
         isLoading,
     } = useDetail<ExceptionDetailResponse>('exceptions', id)
 
-    if (isLoading) {
-        return <Loader />
-    }
+    if (isLoading) return <Loader />
 
     if (error || !entry) {
-        return (
-            <Alert
-                description="Failed to load exception details"
-                showIcon
-                title="Error"
-                type="error"
-            />
-        )
+        return <ErrorAlert description="Failed to load exception details" />
     }
 
-    const descriptionsColumn = screens.md ? 2 : 1
-
     return (
-        <>
-            <Title level={2} style={{ color: token.colorText }}>
-                Exception Details
-            </Title>
+        <DetailPage title="Exception Details">
+            <DescriptionList>
+                <DescriptionItem label="Exception">
+                    <ExceptionTag classNum={entry.class} />
+                </DescriptionItem>
+                <DescriptionItem label="Time">
+                    {formatDate(entry.created_at)}
+                </DescriptionItem>
+                {entry.parent_id ? (
+                    <DescriptionItem label="Request" wide>
+                        <ParentLink id={entry.parent_id}>
+                            Open the request that produced this exception
+                        </ParentLink>
+                    </DescriptionItem>
+                ) : null}
+            </DescriptionList>
 
-            <Flex gap="large" vertical>
-                <Card style={{ backgroundColor: token.colorBgContainer }}>
-                    <Descriptions
-                        bordered={!screens.xs}
-                        column={descriptionsColumn}>
-                        <Descriptions.Item label="Exception">
-                            <ExceptionTag classNum={entry.class} />
-                        </Descriptions.Item>
-                        <Descriptions.Item label="Time">
-                            {formatDate(entry.created_at)}
-                        </Descriptions.Item>
-                        {entry.parent_id && (
-                            <Descriptions.Item
-                                label="Request"
-                                span={descriptionsColumn}>
-                                <Link
-                                    to={`/incoming-requests/${entry.parent_id}`}>
-                                    Open the request that produced this
-                                    exception
-                                </Link>
-                            </Descriptions.Item>
-                        )}
-                    </Descriptions>
-                </Card>
+            <TitledCard title="Message">{entry.message}</TitledCard>
 
-                <Card
-                    style={{ backgroundColor: token.colorBgContainer }}
-                    title="Message">
-                    <Text>{entry.message}</Text>
-                </Card>
+            {entry.trace && entry.trace.length > 0 ? (
+                <TitledCard title="Stack Trace">
+                    <CodeText>{entry.trace}</CodeText>
+                </TitledCard>
+            ) : null}
 
-                {entry.trace && entry.trace.length > 0 && (
-                    <Card
-                        style={{ backgroundColor: token.colorBgContainer }}
-                        title="Stack Trace">
-                        <Text
-                            style={{
-                                display: 'block',
-                                fontFamily: 'monospace',
-                                fontSize: 13,
-                                whiteSpace: 'pre-wrap',
-                            }}>
-                            {entry.trace}
-                        </Text>
-                    </Card>
-                )}
-
-                {entry.context && Object.keys(entry.context).length > 0 && (
-                    <Card
-                        style={{ backgroundColor: token.colorBgContainer }}
-                        title="Context">
-                        <JsonViewer data={entry.context} />
-                    </Card>
-                )}
-            </Flex>
-        </>
+            <JsonCard data={entry.context} title="Context" />
+        </DetailPage>
     )
 }

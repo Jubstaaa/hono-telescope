@@ -4,7 +4,11 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import { defineConfig } from 'eslint/config'
 
 export default defineConfig([
-    ...library({ tsconfigRootDir: import.meta.dirname }),
+    ...library({
+        generated: ['src/dashboard/components/ui/**'],
+        tailwindEntry: 'src/dashboard/index.css',
+        tsconfigRootDir: import.meta.dirname,
+    }),
     {
         extends: [
             reactHooks.configs.flat.recommended,

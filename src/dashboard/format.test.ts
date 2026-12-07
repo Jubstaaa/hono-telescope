@@ -1,4 +1,5 @@
-import { FastColor } from '@ant-design/fast-color'
+import { colord, extend } from 'colord'
+import a11yPlugin from 'colord/plugins/a11y'
 import { describe, expect, it } from 'vitest'
 
 import {
@@ -11,14 +12,9 @@ import {
     TAG_COLORS,
 } from './format'
 
-const contrast = (a: string, b: string) => {
-    const [light, dark] = [
-        new FastColor(a).getLuminance(),
-        new FastColor(b).getLuminance(),
-    ].sort((x, y) => y - x)
+extend([a11yPlugin])
 
-    return ((light ?? 0) + 0.05) / ((dark ?? 0) + 0.05)
-}
+const contrast = (a: string, b: string) => colord(a).contrast(b)
 
 describe('dashboard format helpers', () => {
     it('names every log level and falls back for an unknown one', () => {

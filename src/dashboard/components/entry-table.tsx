@@ -1,15 +1,40 @@
-import type { TableColumnsType } from 'antd'
-import type { ReactNode } from 'react'
-
-import { Table as AntTable } from 'antd'
+import {
+    type ColumnDef,
+    createColumnHelper,
+    createPaginatedRowModel,
+    rowPaginationFeature,
+    tableFeatures,
+    useTable,
+} from '@tanstack/react-table'
 import { Link, useNavigate } from 'react-router'
+
+import { Button } from '@/dashboard/components/ui/button'
+import { Spinner } from '@/dashboard/components/ui/spinner'
+import {
+    Table,
+    TableBody,
+    TableCell,
+    TableHead,
+    TableHeader,
+    TableRow,
+} from '@/dashboard/components/ui/table'
 
 interface Entry {
     id: string
 }
 
+const features = tableFeatures({
+    paginatedRowModel: createPaginatedRowModel(),
+    rowPaginationFeature,
+})
+
+type EntryColumns<T extends Entry> = ColumnDef<typeof features, T>[]
+
+export const entryColumns = <T extends Entry>() =>
+    createColumnHelper<typeof features, T>()
+
 interface EntryTableProps<T extends Entry> {
-    columns: TableColumnsType<T>
+    columns: EntryColumns<T>
     dataSource: T[]
     loading?: boolean | undefined
     path: string
@@ -17,54 +42,141 @@ interface EntryTableProps<T extends Entry> {
 
 const PAGE_SIZE = 50
 
-function Table<T extends Entry>({
+interface EntryPaginationProps {
+    canNext: boolean
+    canPrevious: boolean
+    onNext: () => void
+    onPrevious: () => void
+    pageCount: number
+    pageIndex: number
+}
+
+const EntryPagination = ({
+    canNext,
+    canPrevious,
+    onNext,
+    onPrevious,
+    pageCount,
+    pageIndex,
+}: EntryPaginationProps) =>
+    pageCount > 1 ? (
+        <div className="flex items-center justify-end gap-2">
+            <span className="text-muted-foreground text-sm">
+                Page {pageIndex + 1} of {pageCount}
+            </span>
+            <Button
+                disabled={!canPrevious}
+                onClick={onPrevious}
+                size="sm"
+                variant="outline">
+                Previous
+            </Button>
+            <Button
+                disabled={!canNext}
+                onClick={onNext}
+                size="sm"
+                variant="outline">
+                Next
+            </Button>
+        </div>
+    ) : null
+
+function EntryTable<T extends Entry>({
     columns,
     dataSource,
     loading,
     path,
 }: EntryTableProps<T>) {
     const navigate = useNavigate()
-    const detailPath = (record: T) => `/${path}/${record.id}`
-
-    const linked = columns.map((column, index) => {
-        if (index !== 0) return column
-
-        const render = column.render
-        return {
-            ...column,
-            render: (value: unknown, record: T, rowIndex: number) => (
-                <Link to={detailPath(record)}>
-                    {
-                        (render
-                            ? render(value, record, rowIndex)
-                            : value) as ReactNode
-                    }
-                </Link>
-            ),
-        }
+    const table = useTable({
+        columns,
+        data: dataSource,
+        features,
+        getRowId: row => row.id,
+        initialState: { pagination: { pageIndex: 0, pageSize: PAGE_SIZE } },
     })
+    const rows = table.getRowModel().rows
+    const pageCount = table.getPageCount()
 
     return (
-        <AntTable<T>
-            columns={linked}
-            dataSource={dataSource}
-            loading={loading ?? false}
-            onRow={record => ({
-                onClick: event => {
-                    if ((event.target as HTMLElement).closest('a')) return
-                    void navigate(detailPath(record))
-                },
-                style: { cursor: 'pointer' },
-            })}
-            pagination={{
-                hideOnSinglePage: true,
-                pageSize: PAGE_SIZE,
-                showSizeChanger: false,
-            }}
-            rowKey="id"
-            scroll={{ x: 800 }}
-        />
+        <div className="flex flex-col gap-3">
+            <div className="rounded-lg border">
+                <Table className="min-w-[800px]">
+                    <TableHeader className="bg-muted/50">
+                        {table.getHeaderGroups().map(group => (
+                            <TableRow key={group.id}>
+                                {group.headers.map(header => (
+                                    <TableHead key={header.id}>
+                                        <table.FlexRender header={header} />
+                                    </TableHead>
+                                ))}
+                            </TableRow>
+                        ))}
+                    </TableHeader>
+                    <TableBody>
+                        {loading || rows.length === 0 ? (
+                            <TableRow>
+                                <TableCell
+                                    className="text-muted-foreground h-24 text-center"
+                                    colSpan={columns.length}>
+                                    {loading ? (
+                                        <Spinner className="mx-auto size-6" />
+                                    ) : (
+                                        'No entries yet'
+                                    )}
+                                </TableCell>
+                            </TableRow>
+                        ) : (
+                            rows.map(row => (
+                                <TableRow
+                                    className="cursor-pointer"
+                                    key={row.id}
+                                    onClick={event => {
+                                        if (
+                                            (
+                                                event.target as HTMLElement
+                                            ).closest('a')
+                                        )
+                                            return
+                                        void navigate(`/${path}/${row.id}`)
+                                    }}>
+                                    {row.getAllCells().map((cell, index) => (
+                                        <TableCell
+                                            className="max-w-md truncate"
+                                            key={cell.id}>
+                                            {index === 0 ? (
+                                                <Link
+                                                    className="text-primary underline-offset-4 hover:underline"
+                                                    to={`/${path}/${row.id}`}>
+                                                    <table.FlexRender
+                                                        cell={cell}
+                                                    />
+                                                </Link>
+                                            ) : (
+                                                <table.FlexRender cell={cell} />
+                                            )}
+                                        </TableCell>
+                                    ))}
+                                </TableRow>
+                            ))
+                        )}
+                    </TableBody>
+                </Table>
+            </div>
+            <EntryPagination
+                canNext={table.getCanNextPage()}
+                canPrevious={table.getCanPreviousPage()}
+                onNext={() => {
+                    table.nextPage()
+                }}
+                onPrevious={() => {
+                    table.previousPage()
+                }}
+                pageCount={pageCount}
+                pageIndex={table.state.pagination.pageIndex}
+            />
+        </div>
     )
 }
 
-export default Table
+export default EntryTable
