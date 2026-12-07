@@ -1,0 +1,52 @@
+service: hono-telescope
+image: jubstaaa/hono-telescope
+
+servers:
+    web:
+        hosts:
+            - droplet
+        options:
+            memory: 128m
+            cap-drop: ALL
+            security-opt: no-new-privileges:true
+            pids-limit: 256
+
+proxy:
+    host: hono-telescope.ilkerbalcilar.com
+    app_port: 3000
+    ssl: false
+    forward_headers: true
+    healthcheck:
+        path: /
+        interval: 2
+        timeout: 3
+    run:
+        bind_ips:
+            - 127.0.0.1
+        http_port: 3100
+        https_port: 3143
+        options:
+            memory: 64m
+
+registry:
+    server: ghcr.io
+    username: jubstaaa
+    password:
+        - KAMAL_REGISTRY_PASSWORD
+
+builder:
+    arch: amd64
+
+ssh:
+    user: deploy
+    config: true
+
+env:
+    clear:
+        NODE_ENV: production
+
+retain_containers: 2
+deploy_timeout: 60
+drain_timeout: 10
+
+hooks_path: <%= ENV.fetch("KAMAL_HOOKS_PATH", ".kamal/hooks") %>

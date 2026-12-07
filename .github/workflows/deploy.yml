@@ -6,7 +6,7 @@ on:
     workflow_dispatch:
         inputs:
             image_tag:
-                description: 'Rollback: redeploy an existing image by its full 40-char commit SHA. Empty builds and deploys HEAD.'
+                description: 'Rollback: redeploy the image of an earlier commit on main, by its full 40-char SHA. Empty deploys HEAD.'
                 required: false
                 default: ''
                 type: string
@@ -18,53 +18,47 @@ env:
     IMAGE: ghcr.io/jubstaaa/hono-telescope
 
 jobs:
-    ci:
-        if: ${{ !inputs.image_tag }}
-        uses: ./.github/workflows/ci.yml
-
-    build:
-        needs: ci
+    image:
         if: ${{ !inputs.image_tag }}
         runs-on: ubuntu-latest
-        timeout-minutes: 20
+        timeout-minutes: 5
         permissions:
             contents: read
             packages: write
+            attestations: read
+        outputs:
+            found: ${{ steps.image.outputs.found }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
                   persist-credentials: false
-            - id: meta
-              uses: docker/metadata-action@dc802804100637a589fabce1cb79ff13a1411302 # v6.2.0
-              with:
-                  images: ${{ env.IMAGE }}
-                  tags: type=sha,format=long,prefix=
-            - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
             - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            - uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+            - id: image
+              uses: Jubstaaa/deploy-actions/image-tag@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
-                  context: .
-                  file: examples/basic/Dockerfile
-                  load: true
-                  push: false
-                  tags: ${{ steps.meta.outputs.tags }}
-                  labels: ${{ steps.meta.outputs.labels }}
-                  cache-from: type=gha
-                  cache-to: type=gha,mode=max
-            - uses: Jubstaaa/deploy-actions/image-scan@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
-              with:
-                  image: ${{ env.IMAGE }}:${{ github.sha }}
-            - name: Push the SHA tag
-              run: docker push "$IMAGE:$GITHUB_SHA"
+                  image: ${{ env.IMAGE }}
+                  promote-to: ${{ github.sha }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+
+    ci:
+        needs: image
+        if: ${{ needs.image.outputs.found != 'true' }}
+        uses: ./.github/workflows/ci.yml
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
 
     deploy:
         environment: production
-        needs: build
-        if: ${{ !cancelled() && (inputs.image_tag || needs.build.result == 'success') }}
+        needs: [image, ci]
+        if: ${{ !cancelled() && (inputs.image_tag || needs.image.outputs.found == 'true' || needs.ci.result == 'success') }}
         runs-on: ubuntu-latest
         timeout-minutes: 15
         concurrency:
@@ -72,24 +66,48 @@ jobs:
             cancel-in-progress: false
         permissions:
             contents: read
-            packages: write
+            packages: read
+            attestations: read
         env:
             IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
         steps:
-            - name: Validate the tag
-              run: '[[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }'
+            - name: Check that the commit is on main
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }
+                  status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$IMAGE_TAG...main" --jq .status)
+                  [[ "$status" == ahead || "$status" == identical ]] || { echo "::error::$IMAGE_TAG is not a commit on main"; exit 1; }
+            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+              with:
+                  ref: ${{ env.IMAGE_TAG }}
+                  persist-credentials: false
             - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
               with:
                   registry: ghcr.io
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
-            - uses: Jubstaaa/deploy-actions/ssh@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
-              with:
-                  host: ${{ secrets.DO_HOST }}
-                  user: ${{ secrets.DO_USER }}
-                  key: ${{ secrets.DO_SSH_KEY }}
-                  known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/compose@c1e9773e588c3ab0488d8118cfce3474cd0d54d2 # v4.0.0
+            - id: verified
+              uses: Jubstaaa/deploy-actions/image-tag@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   image: ${{ env.IMAGE }}
                   tag: ${{ env.IMAGE_TAG }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Refuse an unverified image
+              if: steps.verified.outputs.found != 'true'
+              run: |
+                  echo "::error::$IMAGE:$IMAGE_TAG has no provenance attestation from that commit's tree"
+                  exit 1
+            - uses: Jubstaaa/deploy-actions/ssh@fc73d906893aed3273209305e884180db9421992 # v4.6.0
+              with:
+                  host: ${{ secrets.DO_HOST }}
+                  user: deploy
+                  key: ${{ secrets.KAMAL_SSH_KEY }}
+                  known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
+            - uses: Jubstaaa/deploy-actions/kamal@fc73d906893aed3273209305e884180db9421992 # v4.6.0
+              with:
+                  version: ${{ env.IMAGE_TAG }}
+                  image: ${{ env.IMAGE }}
+                  image-digest: ${{ steps.verified.outputs.digest }}
+                  registry-password: ${{ secrets.GITHUB_TOKEN }}
