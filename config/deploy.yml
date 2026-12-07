@@ -34,6 +34,9 @@ registry:
     password:
         - KAMAL_REGISTRY_PASSWORD
 
+builder:
+    arch: amd64
+
 ssh:
     user: deploy
     config: true
@@ -45,3 +48,5 @@ env:
 retain_containers: 2
 deploy_timeout: 60
 drain_timeout: 10
+
+hooks_path: <%= ENV.fetch("KAMAL_HOOKS_PATH", ".kamal/hooks") %>

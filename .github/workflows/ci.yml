@@ -57,7 +57,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
               if: github.event_name == 'pull_request' && env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@43ab1dc2367310d49339308e551e134dcaf10293 # v4.5.1
+              uses: Jubstaaa/deploy-actions/image-tag@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -78,7 +78,7 @@ jobs:
                   cache-from: type=gha
                   cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@43ab1dc2367310d49339308e551e134dcaf10293 # v4.5.1
+              uses: Jubstaaa/deploy-actions/image-scan@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - id: push

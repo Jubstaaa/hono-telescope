@@ -299,9 +299,9 @@ bash examples/basic/test-all-endpoints.sh  # calls every example endpoint to fil
 
 release-please opens the release pull request; merging it publishes the package to npm.
 
-The live demo is the example app as an image, deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new. Kamal starts the new container next to the old one and moves kamal-proxy, behind the droplet's Caddy, once `/` answers; a container that never becomes healthy leaves the old one serving.
+The live demo is the example app as an image, deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new. The deploy job verifies the image of the commit it deploys once more, and Kamal refuses to boot a pulled image whose digest differs. Kamal starts the new container next to the old one and moves kamal-proxy, behind the droplet's Caddy, once `/` answers; a container that never becomes healthy leaves the old one serving.
 
-To roll back, run the Deploy workflow with an older commit SHA as `image_tag`. Only images deployed by Kamal carry the `service` label it requires.
+To roll back, run the Deploy workflow with an older commit SHA on main as `image_tag`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to.
 
 ## License
 

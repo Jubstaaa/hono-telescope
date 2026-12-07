@@ -6,7 +6,7 @@ on:
     workflow_dispatch:
         inputs:
             image_tag:
-                description: 'Rollback: redeploy an image deployed by Kamal before, by its full 40-char commit SHA. Empty deploys HEAD.'
+                description: 'Rollback: redeploy the image of an earlier commit on main, by its full 40-char SHA. Empty deploys HEAD.'
                 required: false
                 default: ''
                 type: string
@@ -38,7 +38,7 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: image
-              uses: Jubstaaa/deploy-actions/image-tag@43ab1dc2367310d49339308e551e134dcaf10293 # v4.5.1
+              uses: Jubstaaa/deploy-actions/image-tag@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   image: ${{ env.IMAGE }}
                   promote-to: ${{ github.sha }}
@@ -47,7 +47,7 @@ jobs:
 
     ci:
         needs: image
-        if: ${{ !inputs.image_tag && needs.image.outputs.found != 'true' }}
+        if: ${{ needs.image.outputs.found != 'true' }}
         uses: ./.github/workflows/ci.yml
         permissions:
             contents: read
@@ -67,21 +67,47 @@ jobs:
         permissions:
             contents: read
             packages: read
+            attestations: read
         env:
             IMAGE_TAG: ${{ inputs.image_tag || github.sha }}
         steps:
-            - name: Validate the tag
-              run: '[[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }'
+            - name: Check that the commit is on main
+              env:
+                  GH_TOKEN: ${{ github.token }}
+              run: |
+                  [[ "$IMAGE_TAG" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::image_tag must be a full 40-char commit SHA"; exit 1; }
+                  status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$IMAGE_TAG...main" --jq .status)
+                  [[ "$status" == ahead || "$status" == identical ]] || { echo "::error::$IMAGE_TAG is not a commit on main"; exit 1; }
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
+                  ref: ${{ env.IMAGE_TAG }}
                   persist-credentials: false
-            - uses: Jubstaaa/deploy-actions/ssh@43ab1dc2367310d49339308e551e134dcaf10293 # v4.5.1
+            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
+              with:
+                  registry: ghcr.io
+                  username: ${{ github.actor }}
+                  password: ${{ secrets.GITHUB_TOKEN }}
+            - id: verified
+              uses: Jubstaaa/deploy-actions/image-tag@fc73d906893aed3273209305e884180db9421992 # v4.6.0
+              with:
+                  image: ${{ env.IMAGE }}
+                  tag: ${{ env.IMAGE_TAG }}
+              env:
+                  GH_TOKEN: ${{ github.token }}
+            - name: Refuse an unverified image
+              if: steps.verified.outputs.found != 'true'
+              run: |
+                  echo "::error::$IMAGE:$IMAGE_TAG has no provenance attestation from that commit's tree"
+                  exit 1
+            - uses: Jubstaaa/deploy-actions/ssh@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   host: ${{ secrets.DO_HOST }}
                   user: deploy
                   key: ${{ secrets.KAMAL_SSH_KEY }}
                   known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/kamal@43ab1dc2367310d49339308e551e134dcaf10293 # v4.5.1
+            - uses: Jubstaaa/deploy-actions/kamal@fc73d906893aed3273209305e884180db9421992 # v4.6.0
               with:
                   version: ${{ env.IMAGE_TAG }}
+                  image: ${{ env.IMAGE }}
+                  image-digest: ${{ steps.verified.outputs.digest }}
                   registry-password: ${{ secrets.GITHUB_TOKEN }}
