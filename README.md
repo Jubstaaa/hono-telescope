@@ -297,7 +297,11 @@ bash examples/basic/test-all-endpoints.sh  # calls every example endpoint to fil
 
 ## Deployment
 
-release-please opens the release pull request; merging it publishes the package to npm. Every push to `main` also builds the example app as an image and releases it as the live demo through the `compose` action of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). To roll back the demo, run the Deploy workflow with an older commit SHA as `image_tag`.
+release-please opens the release pull request; merging it publishes the package to npm.
+
+The live demo is the example app as an image, deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new. Kamal starts the new container next to the old one and moves kamal-proxy, behind the droplet's Caddy, once `/` answers; a container that never becomes healthy leaves the old one serving.
+
+To roll back, run the Deploy workflow with an older commit SHA as `image_tag`. Only images deployed by Kamal carry the `service` label it requires.
 
 ## License
 
