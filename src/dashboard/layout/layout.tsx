@@ -66,7 +66,7 @@ export const MainLayout = () => {
                         </div>
                     </header>
 
-                    <main className="flex flex-1 flex-col gap-4 p-3 sm:p-6">
+                    <div className="flex flex-1 flex-col gap-4 p-3 sm:p-6">
                         {clearError ? (
                             <ErrorAlert
                                 action={
@@ -83,7 +83,7 @@ export const MainLayout = () => {
                             />
                         ) : null}
                         <Outlet />
-                    </main>
+                    </div>
                 </SidebarInset>
             </SidebarProvider>
         </TooltipProvider>
