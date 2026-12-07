@@ -1,10 +1,10 @@
-import { Flex, Spin } from 'antd'
+import { Spinner } from '@/dashboard/components/ui/spinner'
 
 function Loader() {
     return (
-        <Flex align="center" justify="center" style={{ height: '100%' }}>
-            <Spin size="large" />
-        </Flex>
+        <div className="flex h-full items-center justify-center py-16">
+            <Spinner className="size-8" />
+        </div>
     )
 }
 

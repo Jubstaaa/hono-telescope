@@ -1,3 +1,4 @@
+import tailwindcss from '@tailwindcss/vite'
 import react from '@vitejs/plugin-react'
 import path from 'node:path'
 import { defineConfig } from 'vite'
@@ -14,8 +15,12 @@ export default defineConfig({
             output: {
                 // eslint-disable-next-line @typescript-eslint/no-deprecated -- see the note on rollupOptions above
                 manualChunks: id => {
-                    if (id.includes('node_modules/antd')) {
-                        return 'ui-antd'
+                    if (
+                        id.includes('node_modules/radix-ui') ||
+                        id.includes('node_modules/@radix-ui') ||
+                        id.includes('node_modules/@tanstack/react-table')
+                    ) {
+                        return 'ui'
                     }
 
                     if (id.includes('node_modules/react-router')) {
@@ -46,9 +51,9 @@ export default defineConfig({
         },
     },
     optimizeDeps: {
-        include: ['react', 'react-dom', 'react-router', 'antd'],
+        include: ['react', 'react-dom', 'react-router'],
     },
-    plugins: [react()],
+    plugins: [react(), tailwindcss()],
     resolve: {
         alias: {
             '@': path.resolve(import.meta.dirname, './src'),

@@ -1,7 +1,7 @@
 import type { ExceptionResponse } from '@/core/hono/dashboard-api'
 
 import { formatDate } from '../format'
-import Table from './entry-table'
+import EntryTable, { entryColumns } from './entry-table'
 import { ExceptionTag } from './tags'
 
 interface ExceptionTableProps {
@@ -9,39 +9,25 @@ interface ExceptionTableProps {
     loading?: boolean
 }
 
-export const ExceptionTable = ({
-    entries,
-    loading = false,
-}: ExceptionTableProps) => {
-    const columns = [
-        {
-            dataIndex: 'class',
-            key: 'class',
-            render: (classNum: number) => <ExceptionTag classNum={classNum} />,
-            title: 'Exception',
-            width: 200,
-        },
-        {
-            dataIndex: 'message',
-            key: 'message',
-            render: (message: string) => message,
-            title: 'Message',
-        },
-        {
-            dataIndex: 'created_at',
-            key: 'created_at',
-            render: (created_at: string) => formatDate(created_at),
-            title: 'Time',
-            width: 180,
-        },
-    ]
+const column = entryColumns<ExceptionResponse>()
 
-    return (
-        <Table
-            columns={columns}
-            dataSource={entries}
-            loading={loading}
-            path="exceptions"
-        />
-    )
-}
+const columns = column.columns([
+    column.accessor('class', {
+        cell: info => <ExceptionTag classNum={info.getValue()} />,
+        header: 'Exception',
+    }),
+    column.accessor('message', { header: 'Message' }),
+    column.accessor('created_at', {
+        cell: info => formatDate(info.getValue()),
+        header: 'Time',
+    }),
+])
+
+export const ExceptionTable = ({ entries, loading }: ExceptionTableProps) => (
+    <EntryTable
+        columns={columns}
+        dataSource={entries}
+        loading={loading}
+        path="exceptions"
+    />
+)

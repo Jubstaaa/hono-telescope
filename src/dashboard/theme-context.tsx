@@ -1,15 +1,10 @@
 import type { ReactNode } from 'react'
 
-import { ConfigProvider, theme } from 'antd'
 import { createContext, useContext, useEffect, useState } from 'react'
 
 interface ThemeContextType {
     isDark: boolean
     toggleTheme: () => void
-}
-
-interface ThemeProviderProps {
-    children: ReactNode
 }
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
@@ -22,55 +17,23 @@ export const useTheme = () => {
     return context
 }
 
-export const ThemeProvider = ({ children }: ThemeProviderProps) => {
-    const [isDark, setIsDark] = useState(() => {
-        const saved = localStorage.getItem('theme')
-        return saved ? saved === 'dark' : false
-    })
+export const ThemeProvider = ({ children }: { children: ReactNode }) => {
+    const [isDark, setIsDark] = useState(
+        () => localStorage.getItem('theme') === 'dark'
+    )
 
     useEffect(() => {
         localStorage.setItem('theme', isDark ? 'dark' : 'light')
+        document.documentElement.classList.toggle('dark', isDark)
     }, [isDark])
 
     const toggleTheme = () => {
         setIsDark(!isDark)
     }
 
-    const { darkAlgorithm, defaultAlgorithm } = theme
-
     return (
         <ThemeContext.Provider value={{ isDark, toggleTheme }}>
-            <ConfigProvider
-                theme={{
-                    algorithm: isDark ? darkAlgorithm : defaultAlgorithm,
-                    components: {
-                        Layout: {
-                            headerBg: isDark ? '#001529' : '#ffffff',
-                            siderBg: isDark ? '#001529' : '#f0f2f5',
-                        },
-                        Menu: {
-                            darkItemBg: '#001529',
-                            darkSubMenuItemBg: '#000c17',
-
-                            ...(isDark ? { itemSelectedColor: '#ffffff' } : {}),
-                        },
-                        Table: {
-                            headerBg: isDark ? '#1f1f1f' : '#fafafa',
-                        },
-                    },
-                    token: {
-                        borderRadius: 8,
-
-                        colorPrimary: isDark ? '#4096ff' : '#0958d9',
-
-                        ...(isDark
-                            ? {}
-                            : { colorTextDescription: 'rgba(0, 0, 0, 0.65)' }),
-                        fontSize: 14,
-                    },
-                }}>
-                {children}
-            </ConfigProvider>
+            {children}
         </ThemeContext.Provider>
     )
 }

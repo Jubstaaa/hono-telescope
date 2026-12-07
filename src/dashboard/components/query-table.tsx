@@ -1,51 +1,40 @@
-import { Tag } from 'antd'
-
 import type { QueryResponse } from '@/core/hono/dashboard-api'
 
 import { formatDate, TAG_COLORS } from '../format'
-import Table from './entry-table'
-import { DurationTag } from './tags'
+import EntryTable, { entryColumns } from './entry-table'
+import { ColorTag, DurationTag } from './tags'
 
 interface QueryTableProps {
     entries: QueryResponse[]
     loading?: boolean
 }
 
-export const QueryTable = ({ entries, loading }: QueryTableProps) => {
-    const columns = [
-        {
-            dataIndex: 'query',
-            key: 'query',
-            render: (query: string) => query,
-            title: 'Query',
-        },
-        {
-            dataIndex: 'failed',
-            key: 'failed',
-            render: (failed?: boolean) =>
-                failed ? <Tag color={TAG_COLORS.error}>failed</Tag> : null,
-            title: 'Status',
-        },
-        {
-            dataIndex: 'time',
-            key: 'duration',
-            render: (time: number) => <DurationTag value={time} />,
-            title: 'Duration',
-        },
-        {
-            dataIndex: 'created_at',
-            key: 'created_at',
-            render: (created_at: string) => formatDate(created_at),
-            title: 'Time',
-        },
-    ]
+const column = entryColumns<QueryResponse>()
 
-    return (
-        <Table
-            columns={columns}
-            dataSource={entries}
-            loading={loading}
-            path="queries"
-        />
-    )
-}
+const columns = column.columns([
+    column.accessor('query', { header: 'Query' }),
+    column.accessor('failed', {
+        cell: info =>
+            info.getValue() ? (
+                <ColorTag color={TAG_COLORS.error}>failed</ColorTag>
+            ) : null,
+        header: 'Status',
+    }),
+    column.accessor('time', {
+        cell: info => <DurationTag value={info.getValue()} />,
+        header: 'Duration',
+    }),
+    column.accessor('created_at', {
+        cell: info => formatDate(info.getValue()),
+        header: 'Time',
+    }),
+])
+
+export const QueryTable = ({ entries, loading }: QueryTableProps) => (
+    <EntryTable
+        columns={columns}
+        dataSource={entries}
+        loading={loading}
+        path="queries"
+    />
+)

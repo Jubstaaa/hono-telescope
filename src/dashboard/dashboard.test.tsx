@@ -12,7 +12,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 
 import type { IncomingRequestResponse } from '@/core/hono/dashboard-api'
 
-import { IncomingRequestTable } from './components/incoming-request-table'
+import { IncomingRequestTable } from './components/request-table'
 import { MainLayout } from './layout/layout'
 import { QueryProvider } from './query-provider'
 import { ThemeProvider } from './theme-context'
