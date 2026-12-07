@@ -20,6 +20,13 @@
 * Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
   lint configuration so tooling files are type-checked without reaching `dist`.
 
+## [1.3.0](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.7...v1.3.0) (2026-12-07)
+
+
+### Features
+
+* **dashboard:** move the dashboard from antd to shadcn/ui ([#121](https://github.com/Jubstaaa/hono-telescope/issues/121)) ([180ccf0](https://github.com/Jubstaaa/hono-telescope/commit/180ccf0a59d8e032aa11ffe8650e96afcb0bab1f))
+
 ## [1.2.7](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.6...v1.2.7) (2026-12-05)
 
 
