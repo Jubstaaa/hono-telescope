@@ -1,0 +1,20 @@
+services:
+    dev:
+        build:
+            dockerfile: examples/basic/Dockerfile
+            target: dev
+        volumes:
+            - .:/app
+            - node_modules:/app/node_modules
+        env_file:
+            - path: .env
+              required: false
+        develop:
+            watch:
+                - path: package.json
+                  action: restart
+                - path: bun.lock
+                  action: restart
+
+volumes:
+    node_modules:

@@ -1,0 +1,6 @@
+lefthook: docker compose run --rm -T -v $(git rev-parse --path-format=absolute --git-common-dir):$(git rev-parse --path-format=absolute --git-common-dir) dev bunx lefthook
+
+pre-push:
+    jobs:
+        - name: verify
+          run: bun run verify
