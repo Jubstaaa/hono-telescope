@@ -181,4 +181,17 @@ describe('header actions', { timeout: 30_000 }, () => {
             await screen.findByText('Failed to clear data', {}, SLOW)
         ).toBeTruthy()
     })
+
+    it('hides the clear button on a read-only dashboard', () => {
+        const meta = document.createElement('meta')
+        meta.name = 'telescope-read-only'
+        meta.content = 'true'
+        document.head.append(meta)
+        renderAt(<MainLayout />)
+
+        expect(screen.queryByRole('button', { name: 'Clear all data' })).toBe(
+            null
+        )
+        meta.remove()
+    })
 })
