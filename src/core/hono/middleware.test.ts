@@ -62,6 +62,27 @@ describe('createMiddleware', () => {
         expect(typeof entry!.duration).toBe('number')
     })
 
+    it('records the client IP from cf-connecting-ip before x-forwarded-for', async () => {
+        const { app, storage } = build()
+        app.get('/hello', c => c.text('ok'))
+
+        await app.request('/hello', {
+            headers: {
+                'cf-connecting-ip': '203.0.113.7',
+                'x-forwarded-for': '198.51.100.1, 127.0.0.1',
+            },
+        })
+        await app.request('/hello', {
+            headers: { 'x-forwarded-for': '198.51.100.1' },
+        })
+        const entries = await storage.list('incoming_request')
+
+        expect(entries.map(entry => entry.ip_address).sort()).toEqual([
+            '198.51.100.1',
+            '203.0.113.7',
+        ])
+    })
+
     it('records the request payload and leaves it readable by the handler', async () => {
         const { app, storage } = build()
         app.post('/echo', async c => c.json(await c.req.json()))
