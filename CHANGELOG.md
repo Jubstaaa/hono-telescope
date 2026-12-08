@@ -20,6 +20,19 @@
 * Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
   lint configuration so tooling files are type-checked without reaching `dist`.
 
+## [1.4.0](https://github.com/Jubstaaa/hono-telescope/compare/v1.3.0...v1.4.0) (2026-12-08)
+
+
+### Features
+
+* add dashboard.readOnly and harden the public demo ([#129](https://github.com/Jubstaaa/hono-telescope/issues/129)) ([4206fbf](https://github.com/Jubstaaa/hono-telescope/commit/4206fbf24e722d65aad7a5cd89019fa3cb5fa7c7))
+* run local development in Docker ([#134](https://github.com/Jubstaaa/hono-telescope/issues/134)) ([9b64377](https://github.com/Jubstaaa/hono-telescope/commit/9b64377dbf394df41b25c0587773831586d12e31))
+
+
+### Bug Fixes
+
+* **middleware:** record the client IP from cf-connecting-ip first ([#135](https://github.com/Jubstaaa/hono-telescope/issues/135)) ([9aeec56](https://github.com/Jubstaaa/hono-telescope/commit/9aeec56511220ad997bb458ee5ece12b43abb1c2))
+
 ## [1.3.0](https://github.com/Jubstaaa/hono-telescope/compare/v1.2.7...v1.3.0) (2026-12-07)
 
 
