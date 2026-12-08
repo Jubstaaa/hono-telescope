@@ -88,6 +88,7 @@
         "test": "vitest run",
         "test:watch": "vitest",
         "typecheck": "tsc --noEmit && tsc -p tsconfig.dashboard.json && tsc -p examples/basic/tsconfig.json",
+        "verify": "bun run format:check && bun run lint && bun run typecheck && bun run test && bun run knip && bun run jscpd && bun run depcruise && bun run build",
         "verify:dist": "test ! -d dist/src || (echo 'dist/src/ exists — tsc emitted a duplicated tree, the entry point is stale' && exit 1) && node -e \"import('./dist/index.js').then(()=>console.log('dist loads on node'))\" && bun -e \"import('./dist/index.js').then(()=>console.log('dist loads on bun'))\" && head -1 dist/cli/index.js | grep -q '^#!/usr/bin/env node' && node dist/cli/index.js --version && bun dist/cli/index.js --version"
     },
     "dependencies": {
@@ -124,6 +125,7 @@
         "hono": "^4.13.5",
         "jscpd": "^5.4.3",
         "knip": "^6.47.0",
+        "lefthook": "^2.3.2",
         "lucide-react": "^1.88.0",
         "prettier": "^3.10.1",
         "pretty-ms": "^10.0.0",

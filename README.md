@@ -292,12 +292,23 @@ Sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-
 
 ## Development
 
+Requires Docker only.
+
 ```bash
-bun install
-bun run lint && bun run typecheck && bun run test
-bun run build                              # also builds and inlines the dashboard bundle
-bun run dev:example                        # example app on http://localhost:3000, dashboard at /telescope
-bash examples/basic/test-all-endpoints.sh  # calls every example endpoint to fill the dashboard
+docker compose up --watch
+```
+
+This installs the dependencies inside the container (the `prepare` script generates the inlined dashboard bundle and `src/core/version.ts`) and runs the tests in watch mode; saving a file reruns them, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+
+```bash
+docker compose run --rm dev bun run verify
+```
+
+To try the example app on http://localhost:3000 (dashboard at `/telescope`) and fill its dashboard:
+
+```bash
+docker compose run --rm -p 127.0.0.1:3000:3000 dev bun run dev:example
+bash examples/basic/test-all-endpoints.sh  # in a second terminal: calls every example endpoint
 ```
 
 ## Deployment
