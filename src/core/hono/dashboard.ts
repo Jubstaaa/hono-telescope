@@ -37,9 +37,9 @@ const MAPPERS = {
     query: mapQuery,
 } as const
 
-function renderHtml(basePath: string): string {
+function renderHtml(basePath: string, readOnly: boolean): string {
     const meta = sync(
-        escapedHtml`<meta name="telescope-base" content="${basePath}">`
+        escapedHtml`<meta name="telescope-base" content="${basePath}"><meta name="telescope-read-only" content="${String(readOnly)}">`
     )
     const base = sync(escapedHtml`${basePath}`)
     const withBase = DASHBOARD_HTML.replaceAll(
@@ -82,7 +82,8 @@ export function createDashboard(
     assertSafeToExpose(config)
 
     const app = new Hono()
-    const html = renderHtml(config.dashboardPath)
+    const readOnly = config.dashboard.readOnly === true
+    const html = renderHtml(config.dashboardPath, readOnly)
 
     app.use('*', SECURITY_HEADERS)
 
@@ -93,7 +94,7 @@ export function createDashboard(
     app.use('/api/*', csrf({ origin: sameHost }))
 
     mountAssets(app)
-    mountApi(app, recorder)
+    mountApi(app, recorder, readOnly)
     mountMcp(app, recorder)
 
     app.get('/*', c => {
@@ -117,7 +118,7 @@ function assertSafeToExpose(config: ResolvedConfig): void {
     }
 }
 
-function mountApi(app: Hono, recorder: Recorder): void {
+function mountApi(app: Hono, recorder: Recorder, readOnly: boolean): void {
     app.get('/api/stats', async c => {
         const [incomingRequests, outgoingRequests, exceptions, queries, logs] =
             await Promise.all([
@@ -137,13 +138,15 @@ function mountApi(app: Hono, recorder: Recorder): void {
         })
     })
 
-    app.post('/api/clear', async c => {
-        await recorder.clear()
-        return c.json({
-            message: 'All data cleared successfully',
-            success: true,
+    if (!readOnly) {
+        app.post('/api/clear', async c => {
+            await recorder.clear()
+            return c.json({
+                message: 'All data cleared successfully',
+                success: true,
+            })
         })
-    })
+    }
 
     app.get('/api/:resource', async c => {
         const type = RESOURCES[c.req.param('resource')]

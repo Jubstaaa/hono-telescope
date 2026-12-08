@@ -13,9 +13,10 @@ import { registerUserRoutes } from './user-routes.js'
 const app = new Hono()
 
 const telescope = createTelescope({
-    dashboard: { auth: false },
+    capture: { maxBodySize: 8192 },
+    dashboard: { auth: false, readOnly: true },
     enabled: true,
-    storage: memoryStorage({ maxEntries: 500 }),
+    storage: memoryStorage({ maxEntries: 100 }),
 })
 
 app.use('*', telescope.middleware())

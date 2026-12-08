@@ -80,8 +80,9 @@ curl $BASE/api/slow                 # 2s handler, to see the duration column
 curl $BASE/api/error                # exception recorded as a child of its request
 ```
 
-The demo runs with `memoryStorage({ maxEntries: 500 })` and no dashboard auth, so entries are
-public, capped at 500 and gone on restart. Don't send anything you wouldn't publish.
+The demo runs with `memoryStorage({ maxEntries: 100 })`, `capture.maxBodySize: 8192`, no dashboard
+auth and `dashboard.readOnly: true`, so entries are public, capped at 100 per type, cannot be
+cleared by visitors and are gone on restart. Don't send anything you wouldn't publish.
 
 ### MCP server
 
@@ -165,21 +166,22 @@ const telescope = createTelescope({
 
 All options are optional — `createTelescope()` works with the defaults.
 
-| Key                    | Type                     | Default                                                        | Notes                                                                           |
-| ---------------------- | ------------------------ | -------------------------------------------------------------- | ------------------------------------------------------------------------------- |
-| `enabled`              | `boolean`                | `NODE_ENV !== 'production'`                                    | Disable in production by default                                                |
-| `storage`              | `StorageAdapter`         | `memoryStorage({ maxEntries: 1000 })`                          | In-memory storage with 1000 entry limit                                         |
-| `context`              | `ContextStrategy`        | `alsContext()`                                                 | AsyncLocalStorage-based request context tracking                                |
-| `collectors`           | `Collector[]`            | `[consoleCollector(), exceptionCollector(), fetchCollector()]` | Default collectors for console, exceptions, and fetch; pass `[]` to disable all |
-| `dashboardPath`        | `string`                 | `'/telescope'`                                                 | Dashboard mount path; must match the path in `app.route()`                      |
-| `ignorePaths`          | `string[]`               | `['/.well-known']`                                             | Paths to exclude from monitoring                                                |
-| `ignoreStaticAssets`   | `boolean`                | `true`                                                         | Skip monitoring requests for static files (.js, .css, .svg, etc.)               |
-| `capture.requestBody`  | `boolean`                | `true`                                                         | Capture incoming request bodies                                                 |
-| `capture.responseBody` | `boolean`                | `true`                                                         | Capture outgoing response bodies                                                |
-| `capture.maxBodySize`  | `number`                 | `65536`                                                        | Maximum bytes to capture per body (64 KB)                                       |
-| `redact.headers`       | `string[]`               | Common auth and session headers, listed under Security         | Header names to redact                                                          |
-| `redact.bodyKeys`      | `string[]`               | Common password and token keys, listed under Security          | Object keys to redact in request and response bodies                            |
-| `dashboard.auth`       | `DashboardAuth \| false` | `undefined`                                                    | Optional basic auth for dashboard; required if `enabled: true` in production    |
+| Key                    | Type                     | Default                                                        | Notes                                                                              |
+| ---------------------- | ------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `enabled`              | `boolean`                | `NODE_ENV !== 'production'`                                    | Disable in production by default                                                   |
+| `storage`              | `StorageAdapter`         | `memoryStorage({ maxEntries: 1000 })`                          | In-memory storage keeping the newest 1000 entries of each type                     |
+| `context`              | `ContextStrategy`        | `alsContext()`                                                 | AsyncLocalStorage-based request context tracking                                   |
+| `collectors`           | `Collector[]`            | `[consoleCollector(), exceptionCollector(), fetchCollector()]` | Default collectors for console, exceptions, and fetch; pass `[]` to disable all    |
+| `dashboardPath`        | `string`                 | `'/telescope'`                                                 | Dashboard mount path; must match the path in `app.route()`                         |
+| `ignorePaths`          | `string[]`               | `['/.well-known']`                                             | Paths to exclude from monitoring                                                   |
+| `ignoreStaticAssets`   | `boolean`                | `true`                                                         | Skip monitoring requests for static files (.js, .css, .svg, etc.)                  |
+| `capture.requestBody`  | `boolean`                | `true`                                                         | Capture incoming request bodies                                                    |
+| `capture.responseBody` | `boolean`                | `true`                                                         | Capture outgoing response bodies                                                   |
+| `capture.maxBodySize`  | `number`                 | `65536`                                                        | Maximum bytes to capture per body (64 KB)                                          |
+| `redact.headers`       | `string[]`               | Common auth and session headers, listed under Security         | Header names to redact                                                             |
+| `redact.bodyKeys`      | `string[]`               | Common password and token keys, listed under Security          | Object keys to redact in request and response bodies                               |
+| `dashboard.auth`       | `DashboardAuth \| false` | `undefined`                                                    | Optional basic auth for dashboard; required if `enabled: true` in production       |
+| `dashboard.readOnly`   | `boolean`                | `false`                                                        | Removes `POST /api/clear` and the clear button; the MCP tools are always read-only |
 
 #### Mounting at a custom path
 
@@ -282,6 +284,9 @@ createTelescope({
     dashboard: { auth: false },
 })
 ```
+
+A public dashboard, such as a demo, should also set `dashboard.readOnly: true`, so visitors can read
+the entries but not clear them.
 
 Sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-authorization`, `x-auth-token`, `x-csrf-token`, `x-xsrf-token`) and body keys (`password`, `token`, `secret`, `apikey`, `authorization`, `access_token`, `refresh_token`, `id_token`, `client_secret`, `passwordconfirmation`, `password_confirmation`, `api_key`) are redacted by default, at any nesting depth. Redaction is recursive through nested objects and arrays, case-insensitive, and replaces values with `[REDACTED]` rather than deleting them.
 

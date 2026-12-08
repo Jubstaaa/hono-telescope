@@ -40,6 +40,29 @@ describe('createDashboard', () => {
         expect(html).toContain('src="/debug/assets/')
     })
 
+    it('marks the SPA html as read-only when configured', async () => {
+        const { app } = build({ dashboard: { readOnly: true } })
+
+        const html = await (await app.request('/telescope')).text()
+
+        expect(html).toContain(
+            '<meta name="telescope-read-only" content="true">'
+        )
+    })
+
+    it('does not clear the data on a read-only dashboard', async () => {
+        const { app, recorder } = build({ dashboard: { readOnly: true } })
+        await recorder.record('log', { level: 1, message: 'kept' })
+
+        const response = await app.request('/telescope/api/clear', {
+            headers: { 'sec-fetch-site': 'same-origin' },
+            method: 'POST',
+        })
+
+        expect(response.status).toBe(404)
+        expect(await recorder.count('log')).toBe(1)
+    })
+
     it('serves the SPA html for a nested client route', async () => {
         const { app } = build()
 

@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Outlet, useLocation, useNavigate } from 'react-router'
 
+import { DASHBOARD_READ_ONLY } from '../base-path'
 import { AppSidebar } from '../components/app-sidebar'
 import { ErrorAlert } from '../components/page'
 import { Button } from '../components/ui/button'
@@ -54,7 +55,9 @@ export const MainLayout = () => {
                             />
                         </div>
                         <div className="flex items-center gap-2 sm:gap-3">
-                            <ClearDataButton onError={setClearError} />
+                            {DASHBOARD_READ_ONLY() ? null : (
+                                <ClearDataButton onError={setClearError} />
+                            )}
                             <LiveModeButton
                                 liveMode={liveMode}
                                 onToggle={() => {

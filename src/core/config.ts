@@ -50,6 +50,7 @@ export interface DashboardAuth {
 
 export interface DashboardConfig {
     auth?: DashboardAuth | false | undefined
+    readOnly?: boolean | undefined
 }
 
 export interface RedactConfig {
@@ -92,6 +93,7 @@ export function resolveConfig(config: TelescopeConfig = {}): ResolvedConfig {
         context: config.context ?? alsContext(),
         dashboard: {
             auth: config.dashboard?.auth,
+            readOnly: config.dashboard?.readOnly ?? false,
         },
         dashboardPath,
         enabled: config.enabled ?? process.env.NODE_ENV !== 'production',
