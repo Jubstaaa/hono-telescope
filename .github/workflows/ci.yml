@@ -9,11 +9,11 @@ permissions:
 
 concurrency:
     group: ci-${{ github.ref }}
-    cancel-in-progress: true
+    cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
         with:
             build: false
             node-version-file: .node-version
@@ -35,6 +35,7 @@ jobs:
             - run: bun run publishBuild
 
     image:
+        if: ${{ github.event_name == 'pull_request' }}
         runs-on: ubuntu-latest
         timeout-minutes: 20
         permissions:
@@ -44,7 +45,7 @@ jobs:
             attestations: write
         env:
             IMAGE: ghcr.io/jubstaaa/hono-telescope
-            PUSH: ${{ github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository }}
+            PUSH: ${{ github.event.pull_request.head.repo.full_name == github.repository }}
         steps:
             - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
               with:
@@ -56,8 +57,8 @@ jobs:
                   username: ${{ github.actor }}
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
-              if: github.event_name == 'pull_request' && env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+              if: env.PUSH == 'true'
+              uses: Jubstaaa/deploy-actions/image-tag@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -76,9 +77,8 @@ jobs:
                   load: true
                   tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
                   cache-from: type=gha
-                  cache-to: ${{ github.event_name != 'pull_request' && 'type=gha,mode=max' || '' }}
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@498519e4e04b3d85ad7d5e404ba03cf7becd2a18 # v5.1.0
+              uses: Jubstaaa/deploy-actions/image-scan@b6f549b2d8c919fbab2c20120e10f535bb47a3c0 # v6.2.0
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - id: push
@@ -104,4 +104,5 @@ jobs:
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
+                  allowed-skips: image
                   jobs: ${{ toJSON(needs) }}
