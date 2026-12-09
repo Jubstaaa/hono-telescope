@@ -298,7 +298,7 @@ Requires Docker only.
 docker compose up --watch
 ```
 
-This installs the dependencies inside the container (the `prepare` script generates the inlined dashboard bundle and `src/core/version.ts`) and runs the tests in watch mode; saving a file reruns them, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook `pre-push` hook, which runs `bun run verify` (format, lint, typecheck, test, knip, jscpd, depcruise and build) in the container before every push; if the hook is missing, write it with `docker compose run --rm dev bunx lefthook install`. Run the same checks by hand with:
+This installs the dependencies inside the container (the `prepare` script generates the inlined dashboard bundle and `src/core/version.ts`) and runs the tests in watch mode; saving a file reruns them, and changing `package.json` or `bun.lock` restarts the container. The first run also installs the lefthook hooks of [`@jubstaa/config`](https://github.com/Jubstaaa/configs), which run in the container: ESLint and Prettier on the staged files before each commit, and `typecheck` before each push. If they are missing, install them with `docker compose run --rm dev bunx lefthook install`. CI runs the full checks (format, lint, typecheck, test, knip, jscpd, depcruise and build); run them by hand before a large change with:
 
 ```bash
 docker compose run --rm dev bun run verify
@@ -313,11 +313,11 @@ bash examples/basic/test-all-endpoints.sh  # in a second terminal: calls every e
 
 ## Deployment
 
-release-please opens the release pull request; merging it publishes the package to npm.
+release-please opens the release pull request; merging it publishes the package to npm. The demo (`examples/`, `config/`, `.kamal/`) and the dev and CI setup (`.devcontainer/`, `compose.yaml`, `.github/`) never reach the package, so `release-please-config.json` leaves them out of releases.
 
-The live demo is the example app as an image, deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions). A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new. The deploy job verifies the image of the commit it deploys once more, and Kamal refuses to boot a pulled image whose digest differs. Kamal starts the new container next to the old one and moves kamal-proxy (on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel run by cloudflared on the host) once `/` answers; a container that never becomes healthy leaves the old one serving.
+The live demo is the example app as an image, deployed with [Kamal 2](https://kamal-deploy.org) (`config/deploy.yml`) through the `image-tag` and `kamal` actions of [deploy-actions](https://github.com/Jubstaaa/deploy-actions), after CI passed for the same commit on main. A pull request builds, scans, pushes and attests the image under its git tree hash. After the squash merge, main finds that image, verifies its provenance, tags it with the main commit SHA and deploys it, so main builds only when the merged tree is new. The deploy job verifies the image of the commit it deploys once more, and Kamal refuses to boot a pulled image whose digest differs. Kamal starts the new container next to the old one and moves kamal-proxy (on 127.0.0.1:3100, which Cloudflare reaches through a Cloudflare Tunnel run by cloudflared on the host) once `/` answers; a container that never becomes healthy leaves the old one serving. A commit that changes nothing the image is built from deploys nothing, and one deploy runs on the droplet at a time. A failed deploy opens a `deploy-failure` issue, which the next successful one closes.
 
-To roll back, run the Deploy workflow with an older commit SHA on main as `image_tag`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to.
+To roll back, run the Deploy workflow with an older commit SHA on main as `version`; its image must carry a provenance attestation from that commit, so only releases deployed by Kamal can be rolled back to.
 
 ## License
 
