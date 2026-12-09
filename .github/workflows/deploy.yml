@@ -13,9 +13,6 @@ on:
 permissions:
     contents: read
 
-env:
-    IMAGE: ghcr.io/jubstaaa/hono-telescope
-
 jobs:
     ci:
         if: ${{ !inputs.version }}
@@ -26,129 +23,24 @@ jobs:
             id-token: write
             attestations: write
 
-    image:
+    deploy:
         needs: ci
-        if: ${{ !inputs.version && needs.ci.result == 'success' }}
-        runs-on: ubuntu-latest
-        timeout-minutes: 30
+        if: ${{ !cancelled() }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
         permissions:
             contents: read
             packages: write
             id-token: write
             attestations: write
-        steps:
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  persist-credentials: false
-            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-              with:
-                  registry: ghcr.io
-                  username: ${{ github.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
-            - id: tree
-              uses: Jubstaaa/deploy-actions/image-tag@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
-              with:
-                  image: ${{ env.IMAGE }}
-                  promote-to: ${{ github.sha }}
-              env:
-                  GH_TOKEN: ${{ github.token }}
-            - if: steps.tree.outputs.found != 'true'
-              uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
-            - if: steps.tree.outputs.found != 'true'
-              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-              with:
-                  context: .
-                  file: examples/basic/Dockerfile
-                  load: true
-                  tags: ${{ env.IMAGE }}:${{ github.sha }}
-                  cache-from: type=gha
-                  cache-to: type=gha,mode=max
-            - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
-              with:
-                  image: ${{ env.IMAGE }}:${{ github.sha }}
-            - id: push
-              if: steps.tree.outputs.found != 'true'
-              uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
-              with:
-                  context: .
-                  file: examples/basic/Dockerfile
-                  push: true
-                  tags: ${{ env.IMAGE }}:${{ github.sha }}
-                  cache-from: type=gha
-            - if: steps.push.outputs.digest
-              uses: actions/attest-build-provenance@4d101475d8b20a2381f78447822ac1eab6504dd8 # v4.2.2
-              with:
-                  subject-name: ${{ env.IMAGE }}
-                  subject-digest: ${{ steps.push.outputs.digest }}
-
-    deploy:
-        environment:
-            name: production
-            url: https://hono-telescope.ilkerbalcilar.com
-        needs: image
-        if: ${{ !cancelled() && (inputs.version || needs.image.result == 'success') }}
-        runs-on: ubuntu-latest
-        timeout-minutes: 25
-        concurrency:
-            group: production-deploy
-            cancel-in-progress: false
-        permissions:
-            contents: read
-            packages: read
-            attestations: read
-        env:
-            VERSION: ${{ inputs.version || github.sha }}
-        steps:
-            - name: Check that the commit is on main
-              env:
-                  GH_TOKEN: ${{ github.token }}
-              run: |
-                  [[ "$VERSION" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::version must be a full 40-character commit SHA"; exit 1; }
-                  status=$(gh api "repos/$GITHUB_REPOSITORY/compare/$VERSION...main" --jq .status)
-                  [[ "$status" == ahead || "$status" == identical ]] || { echo "::error::$VERSION is not a commit on main"; exit 1; }
-            - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-              with:
-                  ref: ${{ env.VERSION }}
-                  persist-credentials: false
-            - uses: docker/login-action@8aa5831fb8d48d8f76594c7ddde61ae58019f550 # v4.8.0
-              with:
-                  registry: ghcr.io
-                  username: ${{ github.actor }}
-                  password: ${{ secrets.GITHUB_TOKEN }}
-            - id: verified
-              uses: Jubstaaa/deploy-actions/image-tag@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
-              with:
-                  image: ${{ env.IMAGE }}
-                  tag: ${{ env.VERSION }}
-              env:
-                  GH_TOKEN: ${{ github.token }}
-            - name: Refuse an unverified image
-              if: steps.verified.outputs.found != 'true'
-              run: |
-                  echo "::error::$IMAGE:$VERSION has no provenance attestation from that commit's tree"
-                  exit 1
-            - uses: Jubstaaa/deploy-actions/ssh@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
-              with:
-                  host: ${{ secrets.DO_HOST }}
-                  user: deploy
-                  key: ${{ secrets.KAMAL_SSH_KEY }}
-                  known-hosts: ${{ secrets.DO_KNOWN_HOSTS }}
-            - uses: Jubstaaa/deploy-actions/kamal@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
-              with:
-                  version: ${{ env.VERSION }}
-                  image: ${{ env.IMAGE }}
-                  image-digest: ${{ steps.verified.outputs.digest }}
-                  registry-password: ${{ secrets.GITHUB_TOKEN }}
-
-    alert:
-        needs: [ci, image, deploy]
-        if: ${{ always() && github.ref == 'refs/heads/main' }}
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        permissions:
             issues: write
-        steps:
-            - uses: Jubstaaa/deploy-actions/deploy-alert@3ce19a37c595d20ba351a5ee97a060daaf795ef1 # v6.2.1
-              with:
-                  result: ${{ contains(needs.*.result, 'failure') && 'failure' || needs.deploy.result }}
+        with:
+            image: ghcr.io/jubstaaa/hono-telescope
+            url: https://hono-telescope.ilkerbalcilar.com
+            environment: production
+            ci-result: ${{ needs.ci.result }}
+            version: ${{ inputs.version }}
+            file: examples/basic/Dockerfile
+        secrets:
+            DO_HOST: ${{ secrets.DO_HOST }}
+            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
+            KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
