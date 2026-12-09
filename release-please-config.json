@@ -9,7 +9,6 @@
                 "config",
                 ".kamal",
                 ".devcontainer",
-                "compose.yaml",
                 ".github"
             ]
         }
