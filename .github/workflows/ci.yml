@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
         with:
             build: false
             node-version-file: .node-version
@@ -58,7 +58,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
               if: env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
+              uses: Jubstaaa/deploy-actions/image-tag@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -78,7 +78,7 @@ jobs:
                   tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
                   cache-from: type=gha
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@08752edf1246f81a73973464fb42757ef7032ab5 # v6.3.0
+              uses: Jubstaaa/deploy-actions/image-scan@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - id: push
@@ -96,13 +96,29 @@ jobs:
                   subject-name: ${{ env.IMAGE }}
                   subject-digest: ${{ steps.push.outputs.digest }}
 
+    smoke:
+        if: ${{ github.event_name == 'pull_request' }}
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
+        with:
+            build-script: prepare
+            start-command: env PORT=3001 bun run start
+            start-url: http://localhost:3001
+            base-urls: https://localhost:3000
+            paths: |
+                /telescope
+                /telescope/incoming-requests
+                /telescope/outgoing-requests
+                /telescope/queries
+                /telescope/exceptions
+                /telescope/logs
+
     check:
         if: always()
-        needs: [gate, dist, image]
+        needs: [gate, dist, image, smoke]
         runs-on: ubuntu-latest
         timeout-minutes: 2
         steps:
             - uses: re-actors/alls-green@b5b5b37504aa4183270bd3d855c52a67f212be35 # v1.3.0
               with:
-                  allowed-skips: image
+                  allowed-skips: image, smoke
                   jobs: ${{ toJSON(needs) }}
