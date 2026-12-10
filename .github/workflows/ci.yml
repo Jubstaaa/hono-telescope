@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
         with:
             build: false
             node-version-file: .node-version
@@ -58,7 +58,7 @@ jobs:
                   password: ${{ secrets.GITHUB_TOKEN }}
             - id: tree
               if: env.PUSH == 'true'
-              uses: Jubstaaa/deploy-actions/image-tag@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
+              uses: Jubstaaa/deploy-actions/image-tag@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
               with:
                   image: ${{ env.IMAGE }}
               env:
@@ -78,7 +78,7 @@ jobs:
                   tags: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
                   cache-from: type=gha
             - if: steps.tree.outputs.found != 'true'
-              uses: Jubstaaa/deploy-actions/image-scan@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
+              uses: Jubstaaa/deploy-actions/image-scan@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
               with:
                   image: ${{ env.IMAGE }}:${{ steps.tag.outputs.tag }}
             - id: push
@@ -98,7 +98,7 @@ jobs:
 
     smoke:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@bfa7defe91209ebc235f9d48267ca008161ad82e # v7.0.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@9ee3dd32a0a1d33d1874a00594253a762225b4e4 # v7.0.2
         with:
             build-script: prepare
             start-command: env PORT=3001 bun run start
