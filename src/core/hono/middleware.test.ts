@@ -309,6 +309,43 @@ describe('createMiddleware', () => {
         })
     })
 
+    it('leaves the raw request unread for handlers that read it directly', async () => {
+        const { app, storage } = build()
+        app.post('/raw', async c => c.json(await c.req.raw.json()))
+
+        const response = await app.request('/raw', {
+            body: JSON.stringify({ name: 'ada' }),
+            headers: { 'content-type': 'application/json' },
+            method: 'POST',
+        })
+
+        expect(response.status).toBe(200)
+        expect(await response.json()).toEqual({ name: 'ada' })
+        expect((await storage.list('incoming_request'))[0]!.payload).toEqual({
+            name: 'ada',
+        })
+    })
+
+    it('records a form body and leaves the raw form readable', async () => {
+        const { app, storage } = build()
+        app.post('/form', async c => {
+            const form = await c.req.raw.formData()
+
+            return c.json({ name: form.get('name') })
+        })
+
+        const response = await app.request('/form', {
+            body: 'name=ada&password=secret',
+            headers: { 'content-type': 'application/x-www-form-urlencoded' },
+            method: 'POST',
+        })
+
+        expect(await response.json()).toEqual({ name: 'ada' })
+        const payload = (await storage.list('incoming_request'))[0]!.payload
+        expect(payload).toMatchObject({ name: 'ada' })
+        expect(payload).not.toMatchObject({ password: 'secret' })
+    })
+
     it('wraps a JSON array request body under `body` and still redacts inside it', async () => {
         const { app, storage } = build()
         app.post('/bulk', c => c.json({ ok: true }))

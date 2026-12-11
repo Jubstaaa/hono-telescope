@@ -119,9 +119,13 @@ async function readRequestBody(
     if (overflow) return overflow
 
     try {
+        // Read a clone: c.req.text() and parseBody() consume c.req.raw, which
+        // breaks handlers that read the raw request (better-auth, app.mount,
+        // proxies) with "body already used".
+        const copy = c.req.raw.clone()
         const body = isForm
-            ? await c.req.parseBody()
-            : await readTextBody(c, config)
+            ? Object.fromEntries(new URLSearchParams(await copy.text()))
+            : await readTextBody(copy, c, config)
         return (redactBody(body, config.redact.bodyKeys) ?? {}) as Record<
             string,
             unknown
@@ -132,10 +136,11 @@ async function readRequestBody(
 }
 
 async function readTextBody(
+    copy: Request,
     c: Context,
     config: ResolvedConfig
 ): Promise<unknown> {
-    const text = await c.req.text()
+    const text = await copy.text()
     if (text === '') return {}
 
     const size = Buffer.byteLength(text)
