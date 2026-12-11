@@ -20,6 +20,14 @@
 * Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
   lint configuration so tooling files are type-checked without reaching `dist`.
 
+## [1.4.1](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.0...v1.4.1) (2026-12-11)
+
+
+### Bug Fixes
+
+* **dashboard:** honour reduced motion; ci: pin deploy-actions v7.0.1 and add the five-device smoke ([#144](https://github.com/Jubstaaa/hono-telescope/issues/144)) ([4c6601d](https://github.com/Jubstaaa/hono-telescope/commit/4c6601dc57081392657060c902c12c1e3e497afc))
+* record the request body from a clone so handlers can read the raw request ([#148](https://github.com/Jubstaaa/hono-telescope/issues/148)) ([a776fe6](https://github.com/Jubstaaa/hono-telescope/commit/a776fe600705473a54a2216a18c987fcbcd4c8fe))
+
 ## [1.4.0](https://github.com/Jubstaaa/hono-telescope/compare/v1.3.0...v1.4.0) (2026-12-08)
 
 
