@@ -1,0 +1,5 @@
+[install]
+# Hold back versions published in the last week; Renovate cannot age lock
+# file maintenance, so Bun enforces it. Own packages are exempt.
+minimumReleaseAge = 604800
+minimumReleaseAgeExcludes = ["@jubstaa/config", "@jubstaa/glitchtip"]
