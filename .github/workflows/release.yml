@@ -12,7 +12,7 @@ jobs:
         permissions:
             contents: read
             id-token: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/npm-publish.yml@78df5a3d12dfa6cfdd976ff0eb77f4320f752881 # v7.1.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/npm-publish.yml@e5963ff3911168bec6cac1e7734a4e5e5279c1fa # v7.1.2
         with:
             tag: ${{ github.ref_name }}
             environment: release
