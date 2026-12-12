@@ -9,7 +9,12 @@
                 "config",
                 ".kamal",
                 ".devcontainer",
-                ".github"
+                ".github",
+                "compose.yaml",
+                "lefthook.yml",
+                "renovate.json",
+                "components.json",
+                "glama.json"
             ]
         }
     }

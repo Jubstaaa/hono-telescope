@@ -7,8 +7,21 @@ on:
 permissions:
     contents: read
 
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+
 jobs:
+    ci:
+        uses: ./.github/workflows/ci.yml
+        permissions:
+            contents: read
+            packages: write
+            id-token: write
+            attestations: write
+
     release-please:
+        needs: ci
         runs-on: ubuntu-latest
         timeout-minutes: 10
         permissions:
