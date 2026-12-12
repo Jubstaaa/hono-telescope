@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.4.2](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.1...v1.4.2) (2026-12-12)
+
+
+### Bug Fixes
+
+* **capture:** decode only the bytes of a typed-array body, not its whole backing buffer ([cac6b0b](https://github.com/Jubstaaa/hono-telescope/commit/cac6b0b07445e7e61c10a4160d366e2616e895ac))
+
 ## [1.4.1](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.0...v1.4.1) (2026-12-11)
 
 
