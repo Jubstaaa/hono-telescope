@@ -47,5 +47,5 @@ RUN chown telescope:telescope /app
 USER telescope
 EXPOSE 3000
 HEALTHCHECK --interval=10s --timeout=5s --start-period=10s --retries=3 \
-    CMD ["sh", "-c", "wget -q --spider http://127.0.0.1:$PORT/"]
+    CMD ["sh", "-c", "wget -q --spider http://127.0.0.1:$PORT/up"]
 CMD ["bun", "server.js"]
