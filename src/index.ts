@@ -7,6 +7,7 @@ export type {
     CaptureConfig,
     DashboardAuth,
     DashboardConfig,
+    HeaderMatcher,
     RedactConfig,
     ResolvedConfig,
     TelescopeConfig,

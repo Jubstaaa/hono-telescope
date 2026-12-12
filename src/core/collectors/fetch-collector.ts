@@ -1,3 +1,4 @@
+import type { HeaderMatcher } from '../config.js'
 import type { Recorder } from '../recorder.js'
 import type { Collector } from './collector.js'
 
@@ -5,7 +6,7 @@ import {
     captureOutgoingPayload,
     captureResponseBody,
 } from '../capture/capture-body.js'
-import { redactHeaders } from '../capture/redact.js'
+import { redactHeaders, redactUrl } from '../capture/redact.js'
 import {
     DEFAULT_MAX_BODY_SIZE,
     DEFAULT_REDACT_BODY_KEYS,
@@ -15,13 +16,13 @@ import {
 export interface FetchCollectorOptions {
     maxBodySize?: number
     redactBodyKeys?: string[]
-    redactHeaders?: string[]
+    redactHeaders?: HeaderMatcher[]
 }
 
 interface FetchSettings {
     maxBodySize: number
     redactBodyKeys: string[]
-    redactKeys: string[]
+    redactKeys: HeaderMatcher[]
 }
 
 export function fetchCollector(options: FetchCollectorOptions = {}): Collector {
@@ -101,7 +102,7 @@ async function captureReply(
 function headersOf(
     input: RequestInfo | URL,
     init: RequestInit | undefined,
-    keys: string[]
+    keys: HeaderMatcher[]
 ): Record<string, unknown> {
     try {
         const source =
@@ -139,7 +140,7 @@ function recordingFetch(
                 init?.method ??
                 (input instanceof Request ? input.method : 'GET'),
             payload: capturePayload(input, init, headers, settings),
-            uri: urlOf(input),
+            uri: redactUrl(urlOf(input), settings.redactBodyKeys),
         }
 
         try {
@@ -183,7 +184,7 @@ function recordingFetch(
 
 function responseHeadersOf(
     response: Response,
-    keys: string[]
+    keys: HeaderMatcher[]
 ): Record<string, unknown> {
     const headers: Record<string, unknown> = {}
     response.headers.forEach((value, key) => {

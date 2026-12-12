@@ -83,6 +83,20 @@ describe('createMiddleware', () => {
         ])
     })
 
+    it('redacts the client IP when its header is redacted', async () => {
+        const { app, storage } = build({
+            redact: { headers: ['x-forwarded-for'] },
+        })
+        app.get('/hello', c => c.text('ok'))
+
+        await app.request('/hello', {
+            headers: { 'x-forwarded-for': '198.51.100.1' },
+        })
+        const [entry] = await storage.list('incoming_request')
+
+        expect(entry!.ip_address).toBe('[REDACTED]')
+    })
+
     it('records the request payload and leaves it readable by the handler', async () => {
         const { app, storage } = build()
         app.post('/echo', async c => c.json(await c.req.json()))

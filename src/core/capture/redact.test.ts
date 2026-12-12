@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 
 import { DEFAULT_REDACT_BODY_KEYS, DEFAULT_REDACT_HEADERS } from '../config.js'
-import { redactBody, redactHeaders } from './redact.js'
+import { redactBody, redactHeaders, redactUrl } from './redact.js'
 
 describe('redactHeaders', () => {
     it('redacts case-insensitively and leaves others alone', () => {
@@ -102,5 +102,86 @@ describe('redactBody', () => {
             },
         })
         expect(headers).toEqual({ 'X-Auth-Token': '[REDACTED]' })
+    })
+
+    it('redacts vendor token headers and anything matching the default pattern', () => {
+        const headers = redactHeaders(
+            {
+                'accept': 'json',
+                'Private-Token': 'p',
+                'x-amz-security-token': 's',
+                'X-Goog-Api-Key': 'g',
+                'x-hub-signature-256': 'h',
+                'x-session-id': 'i',
+                'x-vercel-protection-bypass': 'v',
+            },
+            [...DEFAULT_REDACT_HEADERS]
+        )
+
+        expect(headers).toEqual({
+            'accept': 'json',
+            'Private-Token': '[REDACTED]',
+            'x-amz-security-token': '[REDACTED]',
+            'X-Goog-Api-Key': '[REDACTED]',
+            'x-hub-signature-256': '[REDACTED]',
+            'x-session-id': '[REDACTED]',
+            'x-vercel-protection-bypass': '[REDACTED]',
+        })
+    })
+
+    it('matches every header with a global regex, not every other one', () => {
+        const headers = redactHeaders(
+            { 'x-one-token': 'a', 'x-two-token': 'b' },
+            [/token/g]
+        )
+
+        expect(headers).toEqual({
+            'x-one-token': '[REDACTED]',
+            'x-two-token': '[REDACTED]',
+        })
+    })
+})
+
+describe('redactUrl', () => {
+    const keys = [...DEFAULT_REDACT_BODY_KEYS]
+
+    it('redacts sensitive query values and keeps the rest byte for byte', () => {
+        expect(
+            redactUrl(
+                'https://api.test/v1/items?q=a+b%20c&key=AIza123&API_KEY=x&page=2',
+                keys
+            )
+        ).toBe(
+            'https://api.test/v1/items?q=a+b%20c&key=[REDACTED]&API_KEY=[REDACTED]&page=2'
+        )
+    })
+
+    it('redacts a relative URL without throwing', () => {
+        expect(redactUrl('/path?access_token=t&x=1', keys)).toBe(
+            '/path?access_token=[REDACTED]&x=1'
+        )
+    })
+
+    it('redacts the password in userinfo and token pairs in the fragment', () => {
+        expect(
+            redactUrl(
+                'https://user:pa55@host.test/cb#access_token=t&state=s',
+                keys
+            )
+        ).toBe(
+            'https://user:[REDACTED]@host.test/cb#access_token=[REDACTED]&state=s'
+        )
+    })
+
+    it('returns a URL without a query unchanged', () => {
+        expect(redactUrl('https://host.test:8080/a@b', keys)).toBe(
+            'https://host.test:8080/a@b'
+        )
+    })
+
+    it('keeps a pair whose name is not valid percent-encoding', () => {
+        expect(
+            redactUrl('https://host.test/?%E0%A4%A=1&signature=s', keys)
+        ).toBe('https://host.test/?%E0%A4%A=1&signature=[REDACTED]')
     })
 })

@@ -20,6 +20,13 @@ export const DEFAULT_REDACT_HEADERS = [
     'x-auth-token',
     'x-csrf-token',
     'x-xsrf-token',
+    'private-token',
+    'x-goog-api-key',
+    'x-riot-token',
+    'api-key',
+    'x-amz-security-token',
+    'x-vercel-protection-bypass',
+    /auth|token|secret|key|cookie|session|signature/i,
 ] as const
 
 export const DEFAULT_REDACT_BODY_KEYS = [
@@ -35,6 +42,8 @@ export const DEFAULT_REDACT_BODY_KEYS = [
     'passwordconfirmation',
     'password_confirmation',
     'api_key',
+    'key',
+    'signature',
 ] as const
 
 export interface CaptureConfig {
@@ -53,9 +62,11 @@ export interface DashboardConfig {
     readOnly?: boolean | undefined
 }
 
+export type HeaderMatcher = RegExp | string
+
 export interface RedactConfig {
     bodyKeys: string[]
-    headers: string[]
+    headers: HeaderMatcher[]
 }
 
 export interface ResolvedConfig {

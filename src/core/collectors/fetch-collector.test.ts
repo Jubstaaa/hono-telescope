@@ -371,4 +371,21 @@ describe('fetchCollector outgoing payload', () => {
 
         expect(await payloadOf(storage)).toEqual({})
     })
+
+    it('redacts sensitive query values in the recorded uri', async () => {
+        const { recorder, storage } = build()
+        const original = globalThis.fetch
+        globalThis.fetch = (async () =>
+            new Response('ok')) as unknown as typeof fetch
+
+        const uninstall = fetchCollector().install(recorder)
+        await fetch('https://maps.test/geocode?address=x&key=AIza-secret')
+        uninstall()
+        globalThis.fetch = original
+
+        const [entry] = await storage.list('outgoing_request')
+        expect(entry!.uri).toBe(
+            'https://maps.test/geocode?address=x&key=[REDACTED]'
+        )
+    })
 })
