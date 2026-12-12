@@ -17,6 +17,7 @@
         "types",
         "eslint.config.ts",
         ".dependency-cruiser.ts",
+        ".size-limit.ts",
         "prettier.config.ts",
         "./src/**/*",
         "./scripts/**/*",

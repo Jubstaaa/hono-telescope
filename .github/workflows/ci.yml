@@ -33,6 +33,7 @@ jobs:
                   node-version: 22
             - run: bun install --frozen-lockfile
             - run: bun run publishBuild
+            - run: bun run size
 
     image:
         if: ${{ github.event_name == 'pull_request' }}
