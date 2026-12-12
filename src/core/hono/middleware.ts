@@ -119,9 +119,6 @@ async function readRequestBody(
     if (overflow) return overflow
 
     try {
-        // Read a clone: c.req.text() and parseBody() consume c.req.raw, which
-        // breaks handlers that read the raw request (better-auth, app.mount,
-        // proxies) with "body already used".
         const copy = c.req.raw.clone()
         const body = isForm
             ? Object.fromEntries(new URLSearchParams(await copy.text()))
