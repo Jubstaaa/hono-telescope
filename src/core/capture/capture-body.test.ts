@@ -289,4 +289,26 @@ describe('captureOutgoingPayload', () => {
             captureOutgoingPayload('x'.repeat(50), 'text/plain', 10, keys)
         ).toEqual({ size: 50, truncated: true })
     })
+
+    it('reads only the bytes of a typed-array view, not its whole backing buffer', () => {
+        const encoder = new TextEncoder()
+        const json = encoder.encode('{"password":"hunter2"}')
+        const before = encoder.encode('Bearer OTHER-SECRET-1')
+        const after = encoder.encode('Bearer OTHER-SECRET-2')
+        const backing = new ArrayBuffer(
+            before.byteLength + json.byteLength + after.byteLength
+        )
+        const bytes = new Uint8Array(backing)
+        bytes.set(before, 0)
+        bytes.set(json, before.byteLength)
+        bytes.set(after, before.byteLength + json.byteLength)
+        const view = new Uint8Array(backing, before.byteLength, json.byteLength)
+
+        expect(
+            captureOutgoingPayload(view, 'application/json', 1000, keys)
+        ).toEqual({ password: '[REDACTED]' })
+        expect(
+            captureOutgoingPayload(view, 'text/plain', json.byteLength, keys)
+        ).toEqual({ body: '{"password":"hunter2"}' })
+    })
 })
