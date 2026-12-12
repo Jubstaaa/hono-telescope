@@ -109,8 +109,6 @@
     body {
         @apply bg-background text-foreground font-sans antialiased;
     }
-    /* Visitors who ask for reduced motion get the final state at once, e.g. a
-       button that turns enabled again is never caught half faded. */
     @media (prefers-reduced-motion: reduce) {
         *,
         ::before,
