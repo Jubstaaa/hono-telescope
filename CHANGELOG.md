@@ -1,24 +1,4 @@
-## [1.2.3](https://github.com/jubstaaa/hono-telescope/compare/1.2.2...1.2.3) (2026-11-27)
-
-### 🐛 Bug Fixes
-
-* **dashboard:** `renderHtml` called `.toString()` on the result of `hono/html`, which is typed
-  `HtmlEscapedString | Promise<HtmlEscapedString>`. On the promise branch that writes the literal
-  string `[object Promise]` into the dashboard's `<meta>` tag and asset base path. The values passed
-  are plain strings today, so it does not fire, but nothing prevented it.
-* **dashboard:** header, payload and response cards rendered behind `{entry.headers && ...}`, where
-  the field is a required object and so always truthy. An entry with no headers rendered an empty
-  card; the cards now check for content.
-* **dashboard:** migrate off antd 6 deprecations — `Alert`'s `message` is now `title`, its `onClose`
-  moved under `closable`, and `Statistic`'s `valueStyle` is now `styles.content`.
-* **core:** `getExceptionClassCode` returned `number` rather than `ExceptionClass`, so every call
-  site assigned a bare number into an enum-typed field.
-* **cli:** navigation promises from the dashboard sidebar and back button were dropped unhandled.
-
-### 🏗️ Maintenance
-
-* Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
-  lint configuration so tooling files are type-checked without reaching `dist`.
+# Changelog
 
 ## [1.4.1](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.0...v1.4.1) (2026-12-11)
 
@@ -78,6 +58,28 @@
 
 * **ci:** drop the comments from the CI and deploy workflows ([#70](https://github.com/Jubstaaa/hono-telescope/issues/70)) ([31c9dce](https://github.com/Jubstaaa/hono-telescope/commit/31c9dce55578237b00218da6f8c54afafc13dcd0))
 * take the reported version from package.json instead of a hand-kept constant ([#72](https://github.com/Jubstaaa/hono-telescope/issues/72)) ([d32710e](https://github.com/Jubstaaa/hono-telescope/commit/d32710eb6b6da81ea95c4bc2a34bb27982b800cd))
+
+## [1.2.3](https://github.com/jubstaaa/hono-telescope/compare/1.2.2...1.2.3) (2026-11-27)
+
+### 🐛 Bug Fixes
+
+* **dashboard:** `renderHtml` called `.toString()` on the result of `hono/html`, which is typed
+  `HtmlEscapedString | Promise<HtmlEscapedString>`. On the promise branch that writes the literal
+  string `[object Promise]` into the dashboard's `<meta>` tag and asset base path. The values passed
+  are plain strings today, so it does not fire, but nothing prevented it.
+* **dashboard:** header, payload and response cards rendered behind `{entry.headers && ...}`, where
+  the field is a required object and so always truthy. An entry with no headers rendered an empty
+  card; the cards now check for content.
+* **dashboard:** migrate off antd 6 deprecations — `Alert`'s `message` is now `title`, its `onClose`
+  moved under `closable`, and `Statistic`'s `valueStyle` is now `styles.content`.
+* **core:** `getExceptionClassCode` returned `number` rather than `ExceptionClass`, so every call
+  site assigned a bare number into an enum-typed field.
+* **cli:** navigation promises from the dashboard sidebar and back button were dropped unhandled.
+
+### 🏗️ Maintenance
+
+* Adopt the shared ESLint, TypeScript and Prettier presets, and split `tsconfig.build.json` from the
+  lint configuration so tooling files are type-checked without reaching `dist`.
 
 ## [1.2.2](https://github.com/jubstaaa/hono-telescope/compare/1.2.1...1.2.2) (2026-11-20)
 
@@ -483,7 +485,7 @@ See [Upgrading from 0.x](https://github.com/Jubstaaa/hono-telescope/blob/v1.2.7/
 
 * **project:** restructure to monorepo and improve hono compatibility ([62e92d7](https://github.com/jubstaaa/hono-telescope/commit/62e92d7d53ba3f9394c208bb8864ccbebde6731e))
 
-## [0.1.7](https://github.com/jubstaaa/hono-telescope/compare/v%s...v%s) (2025-10-30)
+## [0.1.7](https://github.com/Jubstaaa/hono-telescope/compare/v0.1.6...v0.1.7) (2025-10-30)
 
 
 ### 🐛 Bug Fixes
@@ -508,7 +510,7 @@ See [Upgrading from 0.x](https://github.com/Jubstaaa/hono-telescope/blob/v1.2.7/
 
 * include @hono-telescope/types in core package build ([7f2db17](https://github.com/jubstaaa/hono-telescope/commit/7f2db17458311853da7c034de5e41adba46e1bdf))
 
-## [0.1.6](https://github.com/jubstaaa/hono-telescope/compare/v%s...v%s) (2025-10-30)
+## [0.1.6](https://github.com/Jubstaaa/hono-telescope/compare/v0.1.5...v0.1.6) (2025-10-30)
 
 
 ### 🐛 Bug Fixes
@@ -531,7 +533,7 @@ See [Upgrading from 0.x](https://github.com/Jubstaaa/hono-telescope/blob/v1.2.7/
 
 * include @hono-telescope/types in core package build ([7f2db17](https://github.com/jubstaaa/hono-telescope/commit/7f2db17458311853da7c034de5e41adba46e1bdf))
 
-## [0.1.5](https://github.com/jubstaaa/hono-telescope/compare/v%s...v%s) (2025-10-30)
+## [0.1.5](https://github.com/Jubstaaa/hono-telescope/compare/v0.1.4...v0.1.5) (2025-10-30)
 
 
 ### 📚 Documentation
@@ -544,7 +546,7 @@ See [Upgrading from 0.x](https://github.com/Jubstaaa/hono-telescope/blob/v1.2.7/
 
 * include @hono-telescope/types in core package build ([7f2db17](https://github.com/jubstaaa/hono-telescope/commit/7f2db17458311853da7c034de5e41adba46e1bdf))
 
-## [0.1.4](https://github.com/jubstaaa/hono-telescope/compare/v%s...v%s) (2025-10-30)
+## [0.1.4](https://github.com/Jubstaaa/hono-telescope/compare/v0.1.3...v0.1.4) (2025-10-30)
 
 ### 📚 Documentation
 
