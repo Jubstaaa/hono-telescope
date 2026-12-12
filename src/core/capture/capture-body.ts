@@ -157,8 +157,9 @@ function isStreamedResponse(response: Response): boolean {
 
 function materialisedText(body: BodyInit): string | undefined {
     if (typeof body === 'string') return body
-    if (body instanceof ArrayBuffer) return new TextDecoder().decode(body)
-    if (ArrayBuffer.isView(body)) return new TextDecoder().decode(body.buffer)
+    if (body instanceof ArrayBuffer || ArrayBuffer.isView(body)) {
+        return new TextDecoder().decode(body)
+    }
 
     return undefined
 }
