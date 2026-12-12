@@ -178,7 +178,7 @@ All options are optional — `createTelescope()` works with the defaults.
 | `capture.requestBody`  | `boolean`                | `true`                                                         | Capture incoming request bodies                                                    |
 | `capture.responseBody` | `boolean`                | `true`                                                         | Capture outgoing response bodies                                                   |
 | `capture.maxBodySize`  | `number`                 | `65536`                                                        | Maximum bytes to capture per body (64 KB)                                          |
-| `redact.headers`       | `string[]`               | Common auth and session headers, listed under Security         | Header names to redact                                                             |
+| `redact.headers`       | `(string \| RegExp)[]`   | Common auth and session headers, listed under Security         | Header names or patterns to redact                                                 |
 | `redact.bodyKeys`      | `string[]`               | Common password and token keys, listed under Security          | Object keys to redact in request and response bodies                               |
 | `dashboard.auth`       | `DashboardAuth \| false` | `undefined`                                                    | Optional basic auth for dashboard; required if `enabled: true` in production       |
 | `dashboard.readOnly`   | `boolean`                | `false`                                                        | Removes `POST /api/clear` and the clear button; the MCP tools are always read-only |
@@ -288,7 +288,9 @@ createTelescope({
 A public dashboard, such as a demo, should also set `dashboard.readOnly: true`, so visitors can read
 the entries but not clear them.
 
-Sensitive headers (`authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-authorization`, `x-auth-token`, `x-csrf-token`, `x-xsrf-token`) and body keys (`password`, `token`, `secret`, `apikey`, `authorization`, `access_token`, `refresh_token`, `id_token`, `client_secret`, `passwordconfirmation`, `password_confirmation`, `api_key`) are redacted by default, at any nesting depth. Redaction is recursive through nested objects and arrays, case-insensitive, and replaces values with `[REDACTED]` rather than deleting them.
+Sensitive headers are redacted by default: `authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-authorization`, `x-auth-token`, `x-csrf-token`, `x-xsrf-token`, `private-token`, `x-goog-api-key`, `x-riot-token`, `api-key`, `x-amz-security-token` and `x-vercel-protection-bypass`, plus any header whose name matches `/auth|token|secret|key|cookie|session|signature/i`. `redact.headers` takes names and regular expressions; setting it replaces the defaults, so list any default you still want alongside your own entries.
+
+Body keys `password`, `token`, `secret`, `apikey`, `authorization`, `access_token`, `refresh_token`, `id_token`, `client_secret`, `passwordconfirmation`, `password_confirmation`, `api_key`, `key` and `signature` are redacted at any nesting depth. Redaction is recursive through nested objects and arrays, case-insensitive, and replaces values with `[REDACTED]` rather than deleting them. The same keys are redacted in the query string and fragment of recorded outgoing URLs, along with the password in `user:password@` userinfo. The recorded client IP comes from the redacted headers, so redacting `x-forwarded-for` or `cf-connecting-ip` hides it too.
 
 ## Development
 

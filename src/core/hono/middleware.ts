@@ -74,10 +74,7 @@ export function createMiddleware(
 
         const base = {
             headers,
-            ip_address:
-                c.req.header('cf-connecting-ip') ??
-                c.req.header('x-forwarded-for') ??
-                'unknown',
+            ip_address: clientIp(headers),
             method: c.req.method,
             payload,
             uri: c.req.path,
@@ -165,6 +162,11 @@ function recordException(
 }
 
 let reportedRecordingFailure = false
+
+function clientIp(headers: Record<string, unknown>): string {
+    const value = headers['cf-connecting-ip'] ?? headers['x-forwarded-for']
+    return typeof value === 'string' ? value : 'unknown'
+}
 
 async function recordFailure(
     { base, recorder, requestId, startTime }: RecordedCall,
