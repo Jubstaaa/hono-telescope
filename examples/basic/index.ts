@@ -1,6 +1,7 @@
 import axios from 'axios'
 import { Hono } from 'hono'
 
+import { DEFAULT_REDACT_HEADERS } from '@/core/config.js'
 import { createTelescope, memoryStorage } from '@/index.js'
 
 import { registerClientRoutes } from './client-routes.js'
@@ -16,11 +17,25 @@ const telescope = createTelescope({
     capture: { maxBodySize: 8192 },
     dashboard: { auth: false, readOnly: true },
     enabled: true,
+    ignorePaths: ['/up', '/.well-known'],
+    redact: {
+        headers: [
+            ...DEFAULT_REDACT_HEADERS,
+            'cf-connecting-ip',
+            'cf-ipcountry',
+            'cf-ray',
+            'true-client-ip',
+            'x-forwarded-for',
+            'x-real-ip',
+        ],
+    },
     storage: memoryStorage({ maxEntries: 100 }),
 })
 
 app.use('*', telescope.middleware())
 app.route('/telescope', telescope.dashboard())
+
+app.get('/up', c => c.text('ok'))
 
 const db = new DatabaseManager('example.db', database =>
     telescope.instrumentBunSqlite(database)

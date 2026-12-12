@@ -17,7 +17,7 @@ proxy:
     ssl: false
     forward_headers: true
     healthcheck:
-        path: /
+        path: /up
         interval: 2
         timeout: 3
     run:
