@@ -325,6 +325,28 @@ describe('createDashboard', () => {
         expect(await recorder.count('log')).toBe(0)
     })
 
+    it('refuses a Host outside dashboard.allowedHosts, as a DNS-rebound page sends', async () => {
+        const { app } = build({
+            dashboard: { allowedHosts: ['localhost'], auth: false },
+        })
+
+        const rebound = await app.request(
+            'http://attacker.example/telescope/api/stats'
+        )
+        const local = await app.request(
+            'http://localhost:3000/telescope/api/stats'
+        )
+        const mcp = await app.request('http://attacker.example/telescope/mcp', {
+            body: JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'ping' }),
+            headers: { 'content-type': 'application/json' },
+            method: 'POST',
+        })
+
+        expect(rebound.status).toBe(403)
+        expect(local.status).toBe(200)
+        expect(mcp.status).toBe(403)
+    })
+
     it('refuses a cross-site post that sends Origin: null', async () => {
         const { app } = build()
 

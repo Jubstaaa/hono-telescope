@@ -1,4 +1,3 @@
-import type { Context } from 'hono'
 import type { HtmlEscapedString } from 'hono/utils/html'
 
 import { Hono } from 'hono'
@@ -20,6 +19,7 @@ import {
     mapQuery,
 } from './dashboard-api.js'
 import { DASHBOARD_ASSETS, DASHBOARD_HTML } from './dashboard-assets.js'
+import { sameHost } from './same-host.js'
 
 const RESOURCES: Record<string, EntryType> = {
     'exceptions': 'exception',
@@ -86,6 +86,18 @@ export function createDashboard(
     const html = renderHtml(config.dashboardPath, readOnly)
 
     app.use('*', SECURITY_HEADERS)
+
+    const { allowedHosts } = config.dashboard
+
+    if (allowedHosts) {
+        app.use('*', async (c, next) => {
+            if (!allowedHosts.includes(new URL(c.req.url).hostname)) {
+                return c.json({ error: 'Host not allowed' }, 403)
+            }
+
+            return next()
+        })
+    }
 
     if (config.dashboard.auth) {
         app.use('*', basicAuth(config.dashboard.auth))
@@ -215,12 +227,4 @@ function mountAssets(app: Hono): void {
 
         return c.body(asset.body)
     })
-}
-
-function sameHost(origin: string, c: Context): boolean {
-    if (!URL.canParse(origin)) {
-        return false
-    }
-
-    return new URL(origin).host === new URL(c.req.url).host
 }

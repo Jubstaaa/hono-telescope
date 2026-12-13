@@ -150,7 +150,9 @@ The bridge only forwards to the endpoint of your running app; it adds no tools o
 > **The MCP endpoint exposes exactly what the dashboard exposes** — request and response
 > bodies, headers and SQL — to whatever agent you connect. It is covered by `dashboard.auth`
 > and by the same production refusal: with `enabled: true` under `NODE_ENV=production`,
-> mounting without credentials throws.
+> mounting without credentials throws. A browser request from another origin is refused, so a web
+> page cannot call the tools; clients that send no `Origin` header, such as agents and the stdio
+> bridge, are served.
 
 ### Configuration
 
@@ -166,22 +168,23 @@ const telescope = createTelescope({
 
 All options are optional — `createTelescope()` works with the defaults.
 
-| Key                    | Type                     | Default                                                        | Notes                                                                              |
-| ---------------------- | ------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
-| `enabled`              | `boolean`                | `NODE_ENV !== 'production'`                                    | Disable in production by default                                                   |
-| `storage`              | `StorageAdapter`         | `memoryStorage({ maxEntries: 1000 })`                          | In-memory storage keeping the newest 1000 entries of each type                     |
-| `context`              | `ContextStrategy`        | `alsContext()`                                                 | AsyncLocalStorage-based request context tracking                                   |
-| `collectors`           | `Collector[]`            | `[consoleCollector(), exceptionCollector(), fetchCollector()]` | Default collectors for console, exceptions, and fetch; pass `[]` to disable all    |
-| `dashboardPath`        | `string`                 | `'/telescope'`                                                 | Dashboard mount path; must match the path in `app.route()`                         |
-| `ignorePaths`          | `string[]`               | `['/.well-known']`                                             | Paths to exclude from monitoring                                                   |
-| `ignoreStaticAssets`   | `boolean`                | `true`                                                         | Skip monitoring requests for static files (.js, .css, .svg, etc.)                  |
-| `capture.requestBody`  | `boolean`                | `true`                                                         | Capture incoming request bodies                                                    |
-| `capture.responseBody` | `boolean`                | `true`                                                         | Capture outgoing response bodies                                                   |
-| `capture.maxBodySize`  | `number`                 | `65536`                                                        | Maximum bytes to capture per body (64 KB)                                          |
-| `redact.headers`       | `(string \| RegExp)[]`   | Common auth and session headers, listed under Security         | Header names or patterns to redact                                                 |
-| `redact.bodyKeys`      | `string[]`               | Common password and token keys, listed under Security          | Object keys to redact in request and response bodies                               |
-| `dashboard.auth`       | `DashboardAuth \| false` | `undefined`                                                    | Optional basic auth for dashboard; required if `enabled: true` in production       |
-| `dashboard.readOnly`   | `boolean`                | `false`                                                        | Removes `POST /api/clear` and the clear button; the MCP tools are always read-only |
+| Key                      | Type                     | Default                                                        | Notes                                                                              |
+| ------------------------ | ------------------------ | -------------------------------------------------------------- | ---------------------------------------------------------------------------------- |
+| `enabled`                | `boolean`                | `NODE_ENV !== 'production'`                                    | Disable in production by default                                                   |
+| `storage`                | `StorageAdapter`         | `memoryStorage({ maxEntries: 1000 })`                          | In-memory storage keeping the newest 1000 entries of each type                     |
+| `context`                | `ContextStrategy`        | `alsContext()`                                                 | AsyncLocalStorage-based request context tracking                                   |
+| `collectors`             | `Collector[]`            | `[consoleCollector(), exceptionCollector(), fetchCollector()]` | Default collectors for console, exceptions, and fetch; pass `[]` to disable all    |
+| `dashboardPath`          | `string`                 | `'/telescope'`                                                 | Dashboard mount path; must match the path in `app.route()`                         |
+| `ignorePaths`            | `string[]`               | `['/.well-known']`                                             | Paths to exclude from monitoring                                                   |
+| `ignoreStaticAssets`     | `boolean`                | `true`                                                         | Skip monitoring requests for static files (.js, .css, .svg, etc.)                  |
+| `capture.requestBody`    | `boolean`                | `true`                                                         | Capture incoming request bodies                                                    |
+| `capture.responseBody`   | `boolean`                | `true`                                                         | Capture outgoing response bodies                                                   |
+| `capture.maxBodySize`    | `number`                 | `65536`                                                        | Maximum bytes to capture per body (64 KB)                                          |
+| `redact.headers`         | `(string \| RegExp)[]`   | Common auth and session headers, listed under Security         | Header names or patterns to redact                                                 |
+| `redact.bodyKeys`        | `string[]`               | Common password and token keys, listed under Security          | Object keys to redact in request and response bodies                               |
+| `dashboard.auth`         | `DashboardAuth \| false` | `undefined`                                                    | Optional basic auth for dashboard; required if `enabled: true` in production       |
+| `dashboard.readOnly`     | `boolean`                | `false`                                                        | Removes `POST /api/clear` and the clear button; the MCP tools are always read-only |
+| `dashboard.allowedHosts` | `string[]`               | `undefined`                                                    | Hostnames the dashboard and MCP endpoint answer on; other `Host` headers get 403   |
 
 #### Mounting at a custom path
 
@@ -287,6 +290,10 @@ createTelescope({
 
 A public dashboard, such as a demo, should also set `dashboard.readOnly: true`, so visitors can read
 the entries but not clear them.
+
+A dashboard without auth, such as one on a development machine, should set `dashboard.allowedHosts`
+(for example `['localhost', '127.0.0.1']`): a web page that rebinds its own domain to your machine
+sends its own hostname, so the dashboard and the MCP endpoint refuse it.
 
 Sensitive headers are redacted by default: `authorization`, `cookie`, `set-cookie`, `x-api-key`, `proxy-authorization`, `x-auth-token`, `x-csrf-token`, `x-xsrf-token`, `private-token`, `x-goog-api-key`, `x-riot-token`, `api-key`, `x-amz-security-token` and `x-vercel-protection-bypass`, plus any header whose name matches `/auth|token|secret|key|cookie|session|signature/i`. `redact.headers` takes names and regular expressions; setting it replaces the defaults, so list any default you still want alongside your own entries.
 

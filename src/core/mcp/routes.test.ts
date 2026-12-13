@@ -225,4 +225,80 @@ describe('mcp routes', () => {
         expect(anonymous.status).toBe(401)
         expect(authorized.status).toBe(200)
     })
+
+    it('refuses a cross-site text/plain post before any tool runs', async () => {
+        const { app } = build()
+
+        const response = await app.request('http://localhost/telescope/mcp', {
+            body: JSON.stringify({
+                id: 1,
+                jsonrpc: '2.0',
+                method: 'tools/list',
+            }),
+            headers: {
+                'content-type': 'text/plain',
+                'origin': 'https://evil.example',
+            },
+            method: 'POST',
+        })
+
+        expect(response.status).toBe(403)
+    })
+
+    it('refuses a cross-site post without a content type', async () => {
+        const { app } = build()
+
+        const response = await app.request('http://localhost/telescope/mcp', {
+            body: new TextEncoder().encode(
+                JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'tools/list' })
+            ),
+            headers: { origin: 'https://evil.example' },
+            method: 'POST',
+        })
+
+        expect(response.status).toBe(403)
+    })
+
+    it('refuses Origin: null', async () => {
+        const { app } = build()
+
+        const response = await rpc(
+            app,
+            { id: 1, jsonrpc: '2.0', method: 'tools/list' },
+            { origin: 'null' }
+        )
+
+        expect(response.status).toBe(403)
+    })
+
+    it('serves a same-host browser behind a TLS-terminating proxy', async () => {
+        const { app } = build()
+
+        const response = await app.request(
+            'http://telescope.example/telescope/mcp',
+            {
+                body: JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'ping' }),
+                headers: {
+                    'content-type': 'application/json',
+                    'origin': 'https://telescope.example',
+                },
+                method: 'POST',
+            }
+        )
+
+        expect(await response.json()).toMatchObject({ id: 1, result: {} })
+    })
+
+    it('serves a client that sends no Origin and no content type', async () => {
+        const { app } = build()
+
+        const response = await app.request('/telescope/mcp', {
+            body: new TextEncoder().encode(
+                JSON.stringify({ id: 1, jsonrpc: '2.0', method: 'ping' })
+            ),
+            method: 'POST',
+        })
+
+        expect(await response.json()).toMatchObject({ id: 1, result: {} })
+    })
 })
