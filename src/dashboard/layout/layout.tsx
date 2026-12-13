@@ -30,7 +30,9 @@ export const MainLayout = () => {
     const isDashboard = location.pathname === '/' || location.pathname === ''
 
     useEffect(() => {
-        if (!liveMode) return
+        if (!liveMode) {
+            return
+        }
 
         const interval = setInterval(refreshAll, 1000)
 
@@ -74,11 +76,11 @@ export const MainLayout = () => {
                             <ErrorAlert
                                 action={
                                     <Button
+                                        size="sm"
+                                        variant="ghost"
                                         onClick={() => {
                                             setClearError(null)
-                                        }}
-                                        size="sm"
-                                        variant="ghost">
+                                        }}>
                                         Dismiss
                                     </Button>
                                 }

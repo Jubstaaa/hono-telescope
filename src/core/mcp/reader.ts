@@ -10,9 +10,11 @@ import type {
 import type { Recorder } from '../recorder.js'
 
 const PAGE_SIZE = 100
+
 export const MAX_SCAN = 500
 export const TRACE_CAP = 2000
 const QUERY_CAP = 2000
+
 export const MESSAGE_CAP = 1000
 
 export interface McpReader {
@@ -62,18 +64,28 @@ async function scanAll<T extends EntryType>(
 
     for (;;) {
         const page = await recorder.list(type, { limit: PAGE_SIZE, offset })
-        if (page.length === 0) break
+
+        if (page.length === 0) {
+            break
+        }
 
         for (const entry of page) {
             if (scanned === MAX_SCAN) {
                 scanLimitReached = true
                 break
             }
+
             scanned += 1
-            if (predicate(entry)) matches.push(entry)
+
+            if (predicate(entry)) {
+                matches.push(entry)
+            }
         }
 
-        if (scanLimitReached) break
+        if (scanLimitReached) {
+            break
+        }
+
         offset += page.length
     }
 
@@ -158,10 +170,15 @@ async function exceptionSummary(recorder: Recorder, entry: ExceptionEntry) {
             : {}),
     }
 
-    if (entry.parent_id === undefined) return base
+    if (entry.parent_id === undefined) {
+        return base
+    }
 
     const request = await recorder.find('incoming_request', entry.parent_id)
-    if (request === null) return base
+
+    if (request === null) {
+        return base
+    }
 
     const [logs, queries, , outgoing] = await children(
         recorder,
@@ -224,7 +241,10 @@ async function recentRequests(
 
 async function requestDetail(recorder: Recorder, id: string) {
     const request = await recorder.find('incoming_request', id)
-    if (request === null) return null
+
+    if (request === null) {
+        return null
+    }
 
     const [logs, queries, exceptions, outgoing] = await children(recorder, id)
 
@@ -246,7 +266,10 @@ async function slowQueries(
     const queries = await Promise.all(
         slowest.map(async entry => {
             const summary = querySummary(entry)
-            if (entry.parent_id === undefined) return summary
+
+            if (entry.parent_id === undefined) {
+                return summary
+            }
 
             const request = await recorder.find(
                 'incoming_request',

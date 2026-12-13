@@ -4,5 +4,6 @@ declare module 'eslint-plugin-jsx-a11y' {
     const plugin: {
         flatConfigs: { recommended: Linter.Config; strict: Linter.Config }
     }
+
     export default plugin
 }

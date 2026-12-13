@@ -20,6 +20,7 @@ runStorageContract('memoryStorage', () => memoryStorage())
 describe('memoryStorage specifics', () => {
     it('trims to maxEntries, dropping the oldest', async () => {
         const storage = memoryStorage({ maxEntries: 2 })
+
         await storage.record('log', logEntry('a'))
         await storage.record('log', logEntry('b'))
         await storage.record('log', logEntry('c'))

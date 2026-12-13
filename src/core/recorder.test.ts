@@ -7,6 +7,7 @@ import { memoryStorage } from './storage/memory-storage.js'
 const build = () => {
     const storage = memoryStorage()
     const context = alsContext()
+
     return { context, recorder: new Recorder(storage, context), storage }
 }
 

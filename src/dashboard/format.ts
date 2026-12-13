@@ -13,10 +13,22 @@ export const TAG_COLORS = {
 } as const
 
 export const getStatusColor = (status?: number): string => {
-    if (!status) return 'default'
-    if (status >= 200 && status < 300) return TAG_COLORS.success
-    if (status >= 400) return TAG_COLORS.error
-    if (status >= 300) return TAG_COLORS.warning
+    if (!status) {
+        return 'default'
+    }
+
+    if (status >= 200 && status < 300) {
+        return TAG_COLORS.success
+    }
+
+    if (status >= 400) {
+        return TAG_COLORS.error
+    }
+
+    if (status >= 300) {
+        return TAG_COLORS.warning
+    }
+
     return 'default'
 }
 
@@ -51,13 +63,10 @@ export const getDurationColor = (
           ? TAG_COLORS.warning
           : TAG_COLORS.success
 
-export const formatDuration = (duration: number): string => {
-    return prettyMs(duration)
-}
+export const formatDuration = (duration: number): string => prettyMs(duration)
 
-export const formatDate = (createdAt: string): string => {
-    return dayjs(createdAt).format('YYYY-MM-DD HH:mm:ss')
-}
+export const formatDate = (createdAt: string): string =>
+    dayjs(createdAt).format('YYYY-MM-DD HH:mm:ss')
 
 export const getLevelName = (level: number): string =>
     LogLevel[level] ?? 'UNKNOWN'
@@ -78,5 +87,6 @@ export const getExceptionClassName = (classNum: number): string => {
         11: 'BadRequest',
         12: 'InternalServerError',
     }
+
     return classes[classNum] || 'Unknown'
 }

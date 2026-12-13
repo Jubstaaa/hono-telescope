@@ -10,6 +10,7 @@ export function createTelescopeServer(reader: McpReader): McpServer {
         name: 'hono-telescope',
         version: TELESCOPE_VERSION,
     })
+
     registerTools(server, reader)
 
     return server

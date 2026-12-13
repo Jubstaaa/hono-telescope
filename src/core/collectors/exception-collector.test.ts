@@ -9,6 +9,7 @@ import { exceptionCollector } from './exception-collector.js'
 
 const build = () => {
     const storage = memoryStorage()
+
     return { recorder: new Recorder(storage, alsContext()), storage }
 }
 
@@ -105,6 +106,7 @@ describe('exceptionCollector', () => {
         const added = process
             .listeners('uncaughtExceptionMonitor')
             .filter(l => !before.includes(l))
+
         expect(added).toHaveLength(1)
 
         ;(added[0] as (error: Error) => void)(new Error('boom'))
@@ -126,6 +128,7 @@ describe('exceptionCollector', () => {
         const added = process
             .listeners('unhandledRejection')
             .filter(l => !before.includes(l))
+
         expect(added).toHaveLength(1)
 
         added[0]!('nope', Promise.resolve())
@@ -142,6 +145,7 @@ describe('exceptionCollector', () => {
         const before = process.listenerCount('uncaughtExceptionMonitor')
 
         const uninstall = exceptionCollector().install(recorder)
+
         expect(process.listenerCount('uncaughtExceptionMonitor')).toBe(
             before + 1
         )
@@ -155,6 +159,7 @@ describe('exceptionCollector', () => {
         const original = console.error
 
         const uninstall = exceptionCollector().install(recorder)
+
         expect(console.error).toBe(original)
 
         uninstall()

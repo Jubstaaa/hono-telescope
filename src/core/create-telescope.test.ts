@@ -13,6 +13,7 @@ describe('createTelescope', () => {
             enabled: true,
             storage: memoryStorage(),
         })
+
         expect(console.log).not.toBe(originalLog)
         expect(globalThis.fetch).not.toBe(originalFetch)
 
@@ -24,6 +25,7 @@ describe('createTelescope', () => {
     it('honours the resolved redact and capture config in the default fetch collector', async () => {
         const storage = memoryStorage()
         const originalFetch = globalThis.fetch
+
         globalThis.fetch = (async () =>
             new Response(JSON.stringify({ token: 'jwt' }), {
                 headers: { 'content-type': 'application/json' },
@@ -45,6 +47,7 @@ describe('createTelescope', () => {
         }
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry!.headers['x-internal-token']).toBe('[REDACTED]')
         expect(entry!.response).toEqual({ token: '[REDACTED]' })
     })
@@ -53,6 +56,7 @@ describe('createTelescope', () => {
         const storage = memoryStorage()
         const telescope = createTelescope({ enabled: true, storage })
         const app = new Hono()
+
         app.use('*', telescope.middleware())
         app.get('/x', c => c.text('ok'))
 
@@ -70,6 +74,7 @@ describe('createTelescope', () => {
         expect(console.log).toBe(originalLog)
 
         const app = new Hono()
+
         app.use('*', telescope.middleware())
         app.get('/x', c => c.text('ok'))
         await app.request('/x')
@@ -86,6 +91,7 @@ describe('createTelescope', () => {
         const telescope = createTelescope({ storage })
 
         const app = new Hono()
+
         app.use('*', telescope.middleware())
         app.get('/x', c => c.text('ok'))
         await app.request('/x')

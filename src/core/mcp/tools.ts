@@ -134,6 +134,7 @@ function registerRequestDetail(server: McpServer, reader: McpReader): void {
         },
         guarded(async ({ id }) => {
             const detail = await reader.requestDetail(id)
+
             if (detail === null) {
                 throw new Error(`No incoming request recorded with id ${id}`)
             }

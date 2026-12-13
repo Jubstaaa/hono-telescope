@@ -10,9 +10,9 @@ export const OutgoingRequestList = () => {
 
     return (
         <ListPage
-            onRefresh={refetch}
             refreshing={isRefreshing}
-            title="Outgoing Requests">
+            title="Outgoing Requests"
+            onRefresh={refetch}>
             <OutgoingRequestTable entries={data} loading={isLoading} />
         </ListPage>
     )

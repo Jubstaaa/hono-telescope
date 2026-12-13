@@ -57,14 +57,17 @@ describe('readCappedText', () => {
         const response = new Response(text)
 
         const result = await readCappedText(response.body, 20)
+
         expect(result.truncated).toBe(false)
         expect(result.text).toBe(text)
     })
 
     it('does not report truncation when body is exactly maxBytes (split chunks)', async () => {
         const chunk1 = new Uint8Array(10)
+
         chunk1.fill(120)
         const chunk2 = new Uint8Array(10)
+
         chunk2.fill(120)
 
         const stream = new ReadableStream<Uint8Array>({
@@ -76,6 +79,7 @@ describe('readCappedText', () => {
         })
 
         const result = await readCappedText(stream, 20)
+
         expect(result.truncated).toBe(false)
         expect(result.text).toBe('x'.repeat(20))
     })
@@ -85,6 +89,7 @@ describe('readCappedText', () => {
         const response = new Response(text)
 
         const result = await readCappedText(response.body, 20)
+
         expect(result.truncated).toBe(true)
         expect(result.text.length).toBe(20)
         expect(result.text).toBe('x'.repeat(20))
@@ -148,6 +153,7 @@ describe('captureResponseBody', () => {
         const response = new Response(stream, {
             headers: { 'content-type': 'application/json' },
         })
+
         expect(response.headers.get('content-length')).toBeNull()
 
         const result = await captureResponseBody(
@@ -155,6 +161,7 @@ describe('captureResponseBody', () => {
             { ...capture, maxBodySize: 20 },
             ['token']
         )
+
         expect(result).toEqual({ size: 20, truncated: true })
         expect(JSON.stringify(result)).not.toContain(secret)
     })
@@ -205,6 +212,7 @@ describe('captureResponseBody', () => {
 
     it('parses JSON body of exactly maxBodySize bytes', async () => {
         const body = JSON.stringify({ data: 'x'.repeat(9) })
+
         expect(new TextEncoder().encode(body).byteLength).toBe(
             capture.maxBodySize
         )
@@ -214,6 +222,7 @@ describe('captureResponseBody', () => {
         })
 
         const result = await captureResponseBody(response, capture, [])
+
         expect(result).toEqual({ data: 'xxxxxxxxx' })
     })
 })
@@ -299,6 +308,7 @@ describe('captureOutgoingPayload', () => {
             before.byteLength + json.byteLength + after.byteLength
         )
         const bytes = new Uint8Array(backing)
+
         bytes.set(before, 0)
         bytes.set(json, before.byteLength)
         bytes.set(after, before.byteLength + json.byteLength)

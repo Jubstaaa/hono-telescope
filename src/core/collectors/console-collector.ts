@@ -15,11 +15,15 @@ const LEVELS: Record<ConsoleMethod, LogLevel> = {
 
 export function consoleCollector(): Collector {
     let installed = false
+
     let uninstall = () => {}
 
     return {
         install(recorder: Recorder) {
-            if (installed) return uninstall
+            if (installed) {
+                return uninstall
+            }
+
             installed = true
 
             const originals = {} as Record<
@@ -37,7 +41,10 @@ export function consoleCollector(): Collector {
                 console[method] = (...args: unknown[]) => {
                     originals[method].apply(console, args)
 
-                    if (recording) return
+                    if (recording) {
+                        return
+                    }
+
                     recording = true
 
                     try {
@@ -54,7 +61,10 @@ export function consoleCollector(): Collector {
             }
 
             uninstall = () => {
-                if (!installed) return
+                if (!installed) {
+                    return
+                }
+
                 installed = false
 
                 for (const method of Object.keys(LEVELS) as ConsoleMethod[]) {
@@ -72,7 +82,10 @@ export function consoleCollector(): Collector {
 function format(args: unknown[]): string {
     return args
         .map(arg => {
-            if (typeof arg !== 'object' || arg === null) return String(arg)
+            if (typeof arg !== 'object' || arg === null) {
+                return String(arg)
+            }
+
             try {
                 return JSON.stringify(arg)
             } catch {

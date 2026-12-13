@@ -73,7 +73,9 @@ export const IncomingRequestDetail = () => {
         isLoading,
     } = useDetail<IncomingRequestDetailResponse>('incoming-requests', id)
 
-    if (isLoading) return <Loader />
+    if (isLoading) {
+        return <Loader />
+    }
 
     if (error || !response) {
         return (

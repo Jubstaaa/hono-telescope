@@ -24,6 +24,7 @@ function build(overrides: TelescopeConfig = {}) {
     })
     const recorder = new Recorder(config.storage, config.context)
     const app = new Hono()
+
     app.route(config.dashboardPath, createDashboard(recorder, config))
 
     return { app, recorder }
@@ -86,6 +87,7 @@ describe('mcp routes', () => {
 
     it('calls a tool without any prior initialize, 2026-07-28 style', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'hello' })
 
         const response = await rpc(

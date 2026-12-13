@@ -66,16 +66,16 @@ const EntryPagination = ({
             </span>
             <Button
                 disabled={!canPrevious}
-                onClick={onPrevious}
                 size="sm"
-                variant="outline">
+                variant="outline"
+                onClick={onPrevious}>
                 Previous
             </Button>
             <Button
                 disabled={!canNext}
-                onClick={onNext}
                 size="sm"
-                variant="outline">
+                variant="outline"
+                onClick={onNext}>
                 Next
             </Button>
         </div>
@@ -129,21 +129,23 @@ function EntryTable<T extends Entry>({
                         ) : (
                             rows.map(row => (
                                 <TableRow
-                                    className="cursor-pointer"
                                     key={row.id}
+                                    className="cursor-pointer"
                                     onClick={event => {
                                         if (
                                             (
                                                 event.target as HTMLElement
                                             ).closest('a')
-                                        )
+                                        ) {
                                             return
+                                        }
+
                                         void navigate(`/${path}/${row.id}`)
                                     }}>
                                     {row.getAllCells().map((cell, index) => (
                                         <TableCell
-                                            className="max-w-md truncate"
-                                            key={cell.id}>
+                                            key={cell.id}
+                                            className="max-w-md truncate">
                                             {index === 0 ? (
                                                 <Link
                                                     className="text-primary underline-offset-4 hover:underline"
@@ -166,14 +168,14 @@ function EntryTable<T extends Entry>({
             <EntryPagination
                 canNext={table.getCanNextPage()}
                 canPrevious={table.getCanPreviousPage()}
+                pageCount={pageCount}
+                pageIndex={table.state.pagination.pageIndex}
                 onNext={() => {
                     table.nextPage()
                 }}
                 onPrevious={() => {
                     table.previousPage()
                 }}
-                pageCount={pageCount}
-                pageIndex={table.state.pagination.pageIndex}
             />
         </div>
     )

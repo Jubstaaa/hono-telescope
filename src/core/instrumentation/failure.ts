@@ -2,7 +2,9 @@ export function failureFields(failure: unknown): {
     error?: string
     failed?: boolean
 } {
-    if (failure === undefined) return {}
+    if (failure === undefined) {
+        return {}
+    }
 
     const message =
         failure instanceof Error ? failure.message : JSON.stringify(failure)

@@ -24,8 +24,10 @@ export function useClearData(): {
             const response = await fetch(`${DASHBOARD_BASE()}/api/clear`, {
                 method: 'POST',
             })
-            if (!response.ok)
+
+            if (!response.ok) {
                 throw new Error(`Request failed with ${response.status}`)
+            }
         },
         onSuccess: () => client.resetQueries({ queryKey: [ROOT_KEY] }),
     })
@@ -60,7 +62,10 @@ export function useStats(): Result<DashboardStats> {
 
 async function fetchJson<T>(path: string, signal: AbortSignal): Promise<T> {
     const response = await fetch(`${DASHBOARD_BASE()}/api/${path}`, { signal })
-    if (!response.ok) throw new Error(`Request failed with ${response.status}`)
+
+    if (!response.ok) {
+        throw new Error(`Request failed with ${response.status}`)
+    }
 
     return (await response.json()) as T
 }

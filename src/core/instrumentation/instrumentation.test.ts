@@ -10,6 +10,7 @@ import { instrumentSequelize } from './sequelize.js'
 
 const build = () => {
     const storage = memoryStorage()
+
     return { recorder: new Recorder(storage, alsContext()), storage }
 }
 
@@ -30,11 +31,13 @@ describe('instrumentPrisma', () => {
                 }
             }) {
                 captured = extension.query.$allOperations
+
                 return extended
             },
         }
 
         const result = instrumentPrisma(client, recorder)
+
         expect(result).toBe(extended)
 
         await captured!({
@@ -49,6 +52,7 @@ describe('instrumentPrisma', () => {
         })
 
         const [entry] = await storage.list('query')
+
         expect(entry).toMatchObject({
             connection: 'prisma',
             query: 'User.findMany',
@@ -71,6 +75,7 @@ describe('instrumentPrisma', () => {
                 }
             }) {
                 captured = extension.query.$allOperations
+
                 return {}
             },
         }
@@ -91,6 +96,7 @@ describe('instrumentPrisma', () => {
         })
 
         const [entry] = await storage.list('query')
+
         expect(entry!.bindings).toEqual(['<unserializable>'])
     })
 
@@ -109,6 +115,7 @@ describe('instrumentPrisma', () => {
                 }
             }) {
                 captured = extension.query.$allOperations
+
                 return {}
             },
         }
@@ -116,6 +123,7 @@ describe('instrumentPrisma', () => {
         instrumentPrisma(client, recorder)
 
         const circular: Record<string, unknown> = {}
+
         circular.self = circular
 
         const result = await captured!({
@@ -132,6 +140,7 @@ describe('instrumentPrisma', () => {
         })
 
         const [entry] = await storage.list('query')
+
         expect(entry!.bindings).toEqual(['<unserializable>'])
     })
 })
@@ -150,6 +159,7 @@ describe('instrumentSequelize', () => {
         expect(instrumentSequelize(sequelize, recorder)).toBe(sequelize)
 
         const options = {}
+
         hooks.beforeQuery!(options, { sql: 'SELECT 1' })
         hooks.afterQuery!(options, { sql: 'SELECT 1' })
 
@@ -208,6 +218,7 @@ describe('instrumentBunSqlite', () => {
 
         const wrapped = instrumentBunSqlite(db, recorder)
         const statement = wrapped.query('SELECT 1')
+
         statement.all()
 
         await vi.waitFor(async () => {
@@ -227,17 +238,24 @@ describe('instrumentBunSqlite', () => {
         const db = {
             query(sql: string) {
                 const existing = cache.get(sql)
-                if (existing) return existing
+
+                if (existing) {
+                    return existing
+                }
 
                 const statement = { all: () => [{ id: 1 }], sql }
+
                 cache.set(sql, statement)
+
                 return statement
             },
         }
 
         const wrapped = instrumentBunSqlite(db, recorder)
+
         wrapped.query('SELECT 1')
         const statement = wrapped.query('SELECT 1')
+
         statement.all()
 
         await vi.waitFor(async () => {
@@ -303,6 +321,7 @@ describe('failed queries', () => {
         })
 
         const [failed, succeeded] = await storage.list('query')
+
         expect(failed).toMatchObject({ failed: true, query: 'app.insert' })
         expect(failed!.error).toContain('E11000 duplicate key')
         expect(succeeded).toMatchObject({ query: 'app.find' })
@@ -324,6 +343,7 @@ describe('failed queries', () => {
                 }
             }) {
                 captured = extension.query.$allOperations
+
                 return {}
             },
         }
@@ -346,6 +366,7 @@ describe('failed queries', () => {
         })
 
         const [entry] = await storage.list('query')
+
         expect(entry).toMatchObject({ failed: true, query: 'User.create' })
         expect(entry!.error).toContain('connection lost')
     })
@@ -374,6 +395,7 @@ describe('failed queries', () => {
         })
 
         const [entry] = await storage.list('query')
+
         expect(entry).toMatchObject({
             failed: true,
             query: 'SELECT * FROM users',

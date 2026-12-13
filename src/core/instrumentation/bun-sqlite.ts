@@ -15,7 +15,10 @@ export function instrumentBunSqlite<T>(db: T, recorder: Recorder): T {
 
     for (const factory of ['query', 'prepare'] as const) {
         const original = database[factory]
-        if (typeof original !== 'function') continue
+
+        if (typeof original !== 'function') {
+            continue
+        }
 
         database[factory] = function wrapped(sql: string): Statement {
             const statement = original.call(database, sql)
@@ -32,7 +35,10 @@ export function instrumentBunSqlite<T>(db: T, recorder: Recorder): T {
 
             for (const method of WRAPPED_METHODS) {
                 const originalMethod = statement[method]
-                if (typeof originalMethod !== 'function') continue
+
+                if (typeof originalMethod !== 'function') {
+                    continue
+                }
 
                 statement[method] = function timed(...bindings: unknown[]) {
                     const startTime = Date.now()
@@ -48,6 +54,7 @@ export function instrumentBunSqlite<T>(db: T, recorder: Recorder): T {
                         throw error
                     } finally {
                         let recorded: string[]
+
                         try {
                             recorded = bindings.map(binding => String(binding))
                         } catch {

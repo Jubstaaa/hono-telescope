@@ -7,6 +7,7 @@ import { fetchCollector } from './fetch-collector.js'
 
 const build = () => {
     const storage = memoryStorage()
+
     return { recorder: new Recorder(storage, alsContext()), storage }
 }
 
@@ -35,6 +36,7 @@ describe('fetchCollector', () => {
     it('records an outgoing request', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () =>
                 new Response('{"ok":true}', {
@@ -44,11 +46,13 @@ describe('fetchCollector', () => {
         ) as unknown as typeof fetch
 
         const uninstall = fetchCollector().install(recorder)
+
         await fetch('https://example.test/items', { method: 'POST' })
         uninstall()
         globalThis.fetch = original
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry).toMatchObject({
             method: 'POST',
             response_status: 201,
@@ -59,6 +63,7 @@ describe('fetchCollector', () => {
     it('keeps a successful fetch successful when the headers cannot be read', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = (async () =>
             new Response('ok')) as unknown as typeof fetch
 
@@ -66,6 +71,7 @@ describe('fetchCollector', () => {
         const response = await fetch('https://example.test/x', {
             headers: { 'bad header': 'value' } as unknown as HeadersInit,
         })
+
         uninstall()
         globalThis.fetch = original
 
@@ -76,11 +82,13 @@ describe('fetchCollector', () => {
     it('records a failed request as a 0-status entry and rethrows', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(async () => {
             throw new Error('network down')
         }) as unknown as typeof fetch
 
         const uninstall = fetchCollector().install(recorder)
+
         await expect(fetch('https://example.test/x')).rejects.toThrow(
             'network down'
         )
@@ -99,6 +107,7 @@ describe('fetchCollector', () => {
 
         const uninstallA = collector.install(recorder)
         const patched = globalThis.fetch
+
         collector.install(recorder)
 
         expect(globalThis.fetch).toBe(patched)
@@ -110,6 +119,7 @@ describe('fetchCollector', () => {
     it('returns original response when body capture fails', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () =>
                 new Response(
@@ -127,10 +137,12 @@ describe('fetchCollector', () => {
 
         const uninstall = fetchCollector().install(recorder)
         const response = await fetch('https://example.test/fail-capture')
+
         uninstall()
         globalThis.fetch = original
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry).toMatchObject({
             response: { error: 'response capture failed' },
             response_status: 200,
@@ -141,11 +153,13 @@ describe('fetchCollector', () => {
     it('captures headers from Request when no init provided', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () => new Response('ok')
         ) as unknown as typeof fetch
 
         const uninstall = fetchCollector().install(recorder)
+
         await fetch(
             new Request('https://example.test/headers', {
                 headers: {
@@ -158,6 +172,7 @@ describe('fetchCollector', () => {
         globalThis.fetch = original
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry!.headers).toMatchObject({
             accept: 'application/json',
             authorization: '[REDACTED]',
@@ -167,11 +182,13 @@ describe('fetchCollector', () => {
     it('prefers init.headers over Request headers', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () => new Response('ok')
         ) as unknown as typeof fetch
 
         const uninstall = fetchCollector().install(recorder)
+
         await fetch(
             new Request('https://example.test/headers', {
                 headers: { accept: 'ignored', authorization: 'Bearer ignored' },
@@ -187,6 +204,7 @@ describe('fetchCollector', () => {
         globalThis.fetch = original
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry!.headers).toMatchObject({
             'authorization': '[REDACTED]',
             'x-custom': 'value',
@@ -197,6 +215,7 @@ describe('fetchCollector', () => {
     it('captures response headers on success', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () =>
                 new Response('{"data":123}', {
@@ -206,11 +225,13 @@ describe('fetchCollector', () => {
         ) as unknown as typeof fetch
 
         const uninstall = fetchCollector().install(recorder)
+
         await fetch('https://example.test/json')
         uninstall()
         globalThis.fetch = original
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry!.response_headers).toMatchObject({
             'content-type': 'application/json',
         })
@@ -220,6 +241,7 @@ describe('fetchCollector', () => {
         const { recorder, storage } = build()
         const payload = { data: 'x'.repeat(500) }
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () =>
                 new Response(JSON.stringify(payload), {
@@ -230,6 +252,7 @@ describe('fetchCollector', () => {
 
         const uninstall = fetchCollector({ maxBodySize: 50 }).install(recorder)
         const call = fetch('https://example.test/big')
+
         uninstall()
         globalThis.fetch = original
 
@@ -245,6 +268,7 @@ describe('fetchCollector', () => {
 describe('fetchCollector outgoing payload', () => {
     const stubFetch = () => {
         const original = globalThis.fetch
+
         globalThis.fetch = vi.fn(
             async () =>
                 new Response('{"ok":true}', {
@@ -263,6 +287,7 @@ describe('fetchCollector outgoing payload', () => {
         await vi.waitFor(async () => {
             expect(await storage.count('outgoing_request')).toBe(1)
         })
+
         return (await storage.list('outgoing_request'))[0]!.payload
     }
 
@@ -375,15 +400,18 @@ describe('fetchCollector outgoing payload', () => {
     it('redacts sensitive query values in the recorded uri', async () => {
         const { recorder, storage } = build()
         const original = globalThis.fetch
+
         globalThis.fetch = (async () =>
             new Response('ok')) as unknown as typeof fetch
 
         const uninstall = fetchCollector().install(recorder)
+
         await fetch('https://maps.test/geocode?address=x&key=AIza-secret')
         uninstall()
         globalThis.fetch = original
 
         const [entry] = await storage.list('outgoing_request')
+
         expect(entry!.uri).toBe(
             'https://maps.test/geocode?address=x&key=[REDACTED]'
         )

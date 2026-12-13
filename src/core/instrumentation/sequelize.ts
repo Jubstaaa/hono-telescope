@@ -28,7 +28,10 @@ export function instrumentSequelize<T>(sequelize: T, recorder: Recorder): T {
 
     hookable.addHook('afterQuery', (options, query) => {
         const sql: string | undefined = query.sql
-        if (!sql) return
+
+        if (!sql) {
+            return
+        }
 
         const startTime =
             options !== null && typeof options === 'object'

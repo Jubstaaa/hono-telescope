@@ -15,6 +15,7 @@ describe('redactHeaders', () => {
 
     it('does not mutate the input', () => {
         const headers = { authorization: 'Bearer x' }
+
         redactHeaders(headers, ['authorization'])
 
         expect(headers.authorization).toBe('Bearer x')

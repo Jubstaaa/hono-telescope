@@ -11,6 +11,7 @@ function build() {
         memoryStorage({ maxEntries: 5000 }),
         alsContext()
     )
+
     return { reader: createMcpReader(recorder), recorder }
 }
 
@@ -37,6 +38,7 @@ async function recordRequest(
 describe('recentRequests', () => {
     it('returns newest first and reports the scan', async () => {
         const { reader, recorder } = build()
+
         await recordRequest(recorder, { uri: '/first' })
         await recordRequest(recorder, { uri: '/second' })
 
@@ -51,6 +53,7 @@ describe('recentRequests', () => {
 
     it('filters on status exactly and on minStatus inclusively', async () => {
         const { reader, recorder } = build()
+
         await recordRequest(recorder, { response_status: 200, uri: '/ok' })
         await recordRequest(recorder, { response_status: 404, uri: '/missing' })
         await recordRequest(recorder, { response_status: 500, uri: '/boom' })
@@ -67,6 +70,7 @@ describe('recentRequests', () => {
 
     it('combines filters with AND', async () => {
         const { reader, recorder } = build()
+
         await recordRequest(recorder, {
             duration: 900,
             response_status: 500,
@@ -99,6 +103,7 @@ describe('recentRequests', () => {
 
     it('honours limit after filtering', async () => {
         const { reader, recorder } = build()
+
         await recordRequest(recorder, { response_status: 500 })
         await recordRequest(recorder, { response_status: 500 })
 
@@ -110,6 +115,7 @@ describe('recentRequests', () => {
     it('counts children per request', async () => {
         const { reader, recorder } = build()
         const parent = await recordRequest(recorder)
+
         await recorder.record('log', {
             level: LogLevel.INFO,
             message: 'hello',
@@ -132,8 +138,10 @@ describe('recentRequests', () => {
 
     it('stops at MAX_SCAN and says so', async () => {
         const { reader, recorder } = build()
-        for (let i = 0; i < MAX_SCAN + 1; i += 1)
+
+        for (let i = 0; i < MAX_SCAN + 1; i += 1) {
             await recordRequest(recorder, { uri: `/n/${i}` })
+        }
 
         const result = await reader.recentRequests({
             limit: 10,
@@ -149,8 +157,10 @@ describe('recentRequests', () => {
 
     it('does not claim the scan limit was reached when the store is exhausted', async () => {
         const { reader, recorder } = build()
-        for (let i = 0; i < MAX_SCAN; i += 1)
+
+        for (let i = 0; i < MAX_SCAN; i += 1) {
             await recordRequest(recorder, { uri: `/n/${i}` })
+        }
 
         const result = await reader.recentRequests({
             limit: 10,
@@ -171,6 +181,7 @@ describe('recentExceptions', () => {
             response_status: 500,
             uri: '/api/error',
         })
+
         await recorder.record('log', {
             level: LogLevel.INFO,
             message: 'before',
@@ -215,6 +226,7 @@ describe('recentExceptions', () => {
 
     it('omits the request and children for a parentless exception', async () => {
         const { reader, recorder } = build()
+
         await recorder.record('exception', {
             class: ExceptionClass.ERROR,
             message: 'unhandled',
@@ -229,6 +241,7 @@ describe('recentExceptions', () => {
 
     it('truncates the trace at the cap and marks it', async () => {
         const { reader, recorder } = build()
+
         await recorder.record('exception', {
             class: ExceptionClass.ERROR,
             message: 'x',
@@ -245,6 +258,7 @@ describe('recentExceptions', () => {
 
     it('leaves a trace of exactly the cap alone', async () => {
         const { reader, recorder } = build()
+
         await recorder.record('exception', {
             class: ExceptionClass.ERROR,
             message: 'x',
@@ -261,6 +275,7 @@ describe('recentExceptions', () => {
 
     it('truncates a long message at MESSAGE_CAP', async () => {
         const { reader, recorder } = build()
+
         await recorder.record('exception', {
             class: ExceptionClass.ERROR,
             message: 'm'.repeat(MESSAGE_CAP + 1),
@@ -288,6 +303,7 @@ describe('requestDetail', () => {
             response_status: 201,
             uri: '/orders',
         })
+
         await recorder.record('log', {
             level: LogLevel.ERROR,
             message: 'oops',
@@ -306,6 +322,7 @@ describe('requestDetail', () => {
         })
         const payload = (detail as { request: { payload: { note: string } } })
             .request.payload
+
         expect(payload.note).toHaveLength(MESSAGE_CAP + 50)
     })
 
@@ -320,6 +337,7 @@ describe('slowQueries', () => {
     it('sorts by time descending and attaches the request', async () => {
         const { reader, recorder } = build()
         const parent = await recordRequest(recorder, { uri: '/api/users/1' })
+
         for (const time of [3, 41, 7]) {
             await recorder.record('query', {
                 bindings: [],
@@ -340,6 +358,7 @@ describe('slowQueries', () => {
 
     it('carries the failure flag and message through to the agent', async () => {
         const { reader, recorder } = build()
+
         await recorder.record('query', {
             bindings: [],
             connection: 'mongodb',
@@ -359,6 +378,7 @@ describe('slowQueries', () => {
 
     it('applies minMs and limit', async () => {
         const { reader, recorder } = build()
+
         for (const time of [1, 50, 80]) {
             await recorder.record('query', {
                 bindings: [],
@@ -378,6 +398,7 @@ describe('slowQueries', () => {
 describe('stats', () => {
     it('counts every entry type', async () => {
         const { reader, recorder } = build()
+
         await recordRequest(recorder)
         await recorder.record('log', { level: LogLevel.INFO, message: 'x' })
 

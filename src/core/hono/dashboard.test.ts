@@ -23,6 +23,7 @@ function build(overrides: TelescopeConfig = {}) {
     })
     const recorder = new Recorder(config.storage, config.context)
     const app = new Hono()
+
     app.route(config.dashboardPath, createDashboard(recorder, config))
 
     return { app, config, recorder }
@@ -52,6 +53,7 @@ describe('createDashboard', () => {
 
     it('does not clear the data on a read-only dashboard', async () => {
         const { app, recorder } = build({ dashboard: { readOnly: true } })
+
         await recorder.record('log', { level: 1, message: 'kept' })
 
         const response = await app.request('/telescope/api/clear', {
@@ -71,6 +73,7 @@ describe('createDashboard', () => {
 
     it('returns stats', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'x' })
 
         const response = await app.request('/telescope/api/stats')
@@ -80,6 +83,7 @@ describe('createDashboard', () => {
 
     it('lists a resource newest first', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'first' })
         await recorder.record('log', { level: 1, message: 'second' })
 
@@ -108,6 +112,7 @@ describe('createDashboard', () => {
             },
             'req-1'
         )
+
         await recorder.record('log', {
             level: 1,
             message: 'child',
@@ -134,6 +139,7 @@ describe('createDashboard', () => {
 
     it('clears every entry', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'x' })
 
         await app.request('/telescope/api/clear', {
@@ -154,6 +160,7 @@ describe('createDashboard', () => {
         const authorised = await app.request('/telescope/api/stats', {
             headers: { authorization: `Basic ${btoa('a:b')}` },
         })
+
         expect(authorised.status).toBe(200)
     })
 
@@ -167,6 +174,7 @@ describe('createDashboard', () => {
         const authorised = await app.request('/telescope', {
             headers: { authorization: `Basic ${btoa('a:b')}` },
         })
+
         expect(authorised.status).toBe(200)
     })
 
@@ -196,6 +204,7 @@ describe('createDashboard', () => {
         const authorised = await app.request(`/telescope/assets/${file}`, {
             headers: { authorization: `Basic ${btoa('a:b')}` },
         })
+
         expect(authorised.status).toBe(200)
     })
 
@@ -263,6 +272,7 @@ describe('createDashboard', () => {
 
     it('refuses a cross-site form post to clear the data', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'x' })
 
         const response = await app.request(
@@ -283,6 +293,7 @@ describe('createDashboard', () => {
 
     it('still clears on a same-origin request from the dashboard', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'x' })
 
         const response = await app.request(
@@ -299,6 +310,7 @@ describe('createDashboard', () => {
 
     it('clears behind a TLS-terminating proxy, where the app sees http and the browser https', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'x' })
 
         const response = await app.request(

@@ -111,8 +111,8 @@ export function ListPage({
                 action={
                     <Button
                         disabled={refreshing}
-                        onClick={onRefresh}
-                        variant="outline">
+                        variant="outline"
+                        onClick={onRefresh}>
                         {refreshing ? <Spinner /> : <RefreshCwIcon />}
                         Refresh
                     </Button>

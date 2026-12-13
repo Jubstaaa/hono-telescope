@@ -6,16 +6,20 @@ export function redactBody(value: unknown, keys: string[]): unknown {
     const lowered = new Set(keys.map(key => key.toLowerCase()))
 
     const walk = (input: unknown): unknown => {
-        if (Array.isArray(input)) return input.map(walk)
+        if (Array.isArray(input)) {
+            return input.map(walk)
+        }
 
         if (input !== null && typeof input === 'object') {
             const result: Record<string, unknown> = {}
+
             for (const [key, nested] of Object.entries(
                 input as Record<string, unknown>
             )) {
                 const finalValue = lowered.has(key.toLowerCase())
                     ? REDACTED
                     : walk(nested)
+
                 Object.defineProperty(result, key, {
                     configurable: true,
                     enumerable: true,
@@ -23,6 +27,7 @@ export function redactBody(value: unknown, keys: string[]): unknown {
                     writable: true,
                 })
             }
+
             return result
         }
 
@@ -36,13 +41,16 @@ export function redactHeaders(
     headers: Record<string, unknown>,
     keys: readonly HeaderMatcher[]
 ): Record<string, unknown> {
-    if (keys.length === 0) return { ...headers }
+    if (keys.length === 0) {
+        return { ...headers }
+    }
 
     const matches = headerMatcher(keys)
     const result: Record<string, unknown> = {}
 
     for (const [key, value] of Object.entries(headers)) {
         const finalValue = matches(key) ? REDACTED : value
+
         Object.defineProperty(result, key, {
             configurable: true,
             enumerable: true,
@@ -87,11 +95,13 @@ function headerMatcher(
     const patterns: RegExp[] = []
 
     for (const key of keys) {
-        if (typeof key === 'string') names.add(key.toLowerCase())
-        else
+        if (typeof key === 'string') {
+            names.add(key.toLowerCase())
+        } else {
             patterns.push(
                 new RegExp(key.source, key.flags.replaceAll(/[gy]/g, ''))
             )
+        }
     }
 
     return name =>
@@ -104,8 +114,13 @@ function redactPairs(source: string, lowered: Set<string>): string {
         .split('&')
         .map(pair => {
             const equals = pair.indexOf('=')
-            if (equals === -1) return pair
+
+            if (equals === -1) {
+                return pair
+            }
+
             const name = decodeName(pair.slice(0, equals))
+
             return lowered.has(name.toLowerCase())
                 ? `${pair.slice(0, equals)}=${REDACTED}`
                 : pair

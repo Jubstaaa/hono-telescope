@@ -16,6 +16,7 @@ export class DatabaseManager {
 
     constructor(dbPath = 'example.db', instrument?: <T>(db: T) => T) {
         const database = new Database(dbPath)
+
         this.db = instrument ? instrument(database) : database
 
         this.db.run('PRAGMA journal_mode = WAL')
@@ -42,7 +43,10 @@ export class DatabaseManager {
         )
 
         const created = this.getUserById(result.lastInsertRowid as number)
-        if (!created) throw new Error('User disappeared after insert')
+
+        if (!created) {
+            throw new Error('User disappeared after insert')
+        }
 
         return created
     }
@@ -50,6 +54,7 @@ export class DatabaseManager {
     deleteUser(id: number): boolean {
         const stmt = this.db.prepare('DELETE FROM users WHERE id = ?')
         const result = stmt.run(id)
+
         return result.changes > 0
     }
 
@@ -57,22 +62,26 @@ export class DatabaseManager {
         const stmt = this.db.prepare(
             'SELECT * FROM users ORDER BY created_at DESC'
         )
+
         return stmt.all() as User[]
     }
 
     getUserByEmail(email: string): null | User {
         const stmt = this.db.prepare('SELECT * FROM users WHERE email = ?')
+
         return stmt.get(email) as null | User
     }
 
     getUserById(id: number): null | User {
         const stmt = this.db.prepare('SELECT * FROM users WHERE id = ?')
+
         return stmt.get(id) as null | User
     }
 
     getUserCount(): number {
         const stmt = this.db.prepare('SELECT COUNT(*) as count FROM users')
         const result = stmt.get() as { count: number }
+
         return result.count
     }
 
@@ -81,7 +90,10 @@ export class DatabaseManager {
         user: Partial<Omit<User, 'created_at' | 'id' | 'updated_at'>>
     ): null | User {
         const existingUser = this.getUserById(id)
-        if (!existingUser) return null
+
+        if (!existingUser) {
+            return null
+        }
 
         const fields = []
         const values = []
@@ -90,29 +102,36 @@ export class DatabaseManager {
             fields.push('name = ?')
             values.push(user.name)
         }
+
         if (user.email !== undefined) {
             fields.push('email = ?')
             values.push(user.email)
         }
+
         if (user.username !== undefined) {
             fields.push('username = ?')
             values.push(user.username)
         }
+
         if (user.phone !== undefined) {
             fields.push('phone = ?')
             values.push(user.phone)
         }
+
         if (user.website !== undefined) {
             fields.push('website = ?')
             values.push(user.website)
         }
 
-        if (fields.length === 0) return existingUser
+        if (fields.length === 0) {
+            return existingUser
+        }
 
         values.push(id)
         const stmt = this.db.prepare(
             `UPDATE users SET ${fields.join(', ')} WHERE id = ?`
         )
+
         stmt.run(...values)
 
         return this.getUserById(id)
