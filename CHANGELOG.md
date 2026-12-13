@@ -1,5 +1,12 @@
 # Changelog
 
+## [1.5.1](https://github.com/Jubstaaa/hono-telescope/compare/v1.5.0...v1.5.1) (2026-12-13)
+
+
+### Bug Fixes
+
+* **mcp:** refuse cross-origin browser requests and add dashboard.allowedHosts ([#170](https://github.com/Jubstaaa/hono-telescope/issues/170)) ([edd4c69](https://github.com/Jubstaaa/hono-telescope/commit/edd4c6994d25af6c5d05e639e4cba6d60217221e))
+
 ## [1.5.0](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.2...v1.5.0) (2026-12-13)
 
 
