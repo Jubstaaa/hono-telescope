@@ -16,13 +16,13 @@ ENTRYPOINT ["sh", "-c", "bun install --frozen-lockfile && exec \"$@\"", "--"]
 CMD ["bun", "run", "test:watch", "--watch"]
 
 # hadolint ignore=DL3057
-FROM oven/bun:1.4.5-alpine AS deps
+FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS deps
 WORKDIR /app
 COPY package.json bun.lock ./
 RUN bun install --frozen-lockfile --ignore-scripts
 
 # hadolint ignore=DL3057
-FROM oven/bun:1.4.5-alpine AS build
+FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS build
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -30,7 +30,7 @@ RUN bun run build:version \
     && bun run build:dashboard \
     && bun build examples/basic/index.ts --target=bun --outfile=server.js
 
-FROM oven/bun:1.4.5-alpine AS runner
+FROM oven/bun:1.4.4-alpine@sha256:4cf82f5686b196504fe119db3fcd9185b191f82ece82c40680e597228ec6070a AS runner
 LABEL service="hono-telescope"
 RUN apk upgrade --no-cache
 WORKDIR /app

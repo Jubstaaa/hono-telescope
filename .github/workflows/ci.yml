@@ -17,6 +17,7 @@ jobs:
         with:
             build: false
             node-version-file: .node-version
+            hadolint-preset: http
 
     dist:
         runs-on: ubuntu-latest
