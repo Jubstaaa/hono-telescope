@@ -99,7 +99,7 @@
     },
     "devDependencies": {
         "@icons-pack/react-simple-icons": "^13.16.0",
-        "@jubstaa/config": "^4.2.0",
+        "@jubstaa/config": "^4.2.1",
         "@size-limit/file": "^14.3.0",
         "@tailwindcss/vite": "^4.3.5",
         "@tanstack/react-query": "^5.107.1",
