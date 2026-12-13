@@ -58,6 +58,7 @@ export interface DashboardAuth {
 }
 
 export interface DashboardConfig {
+    allowedHosts?: string[] | undefined
     auth?: DashboardAuth | false | undefined
     readOnly?: boolean | undefined
 }
@@ -103,6 +104,7 @@ export function resolveConfig(config: TelescopeConfig = {}): ResolvedConfig {
         capture: resolveCapture(config.capture),
         context: config.context ?? alsContext(),
         dashboard: {
+            allowedHosts: config.dashboard?.allowedHosts,
             auth: config.dashboard?.auth,
             readOnly: config.dashboard?.readOnly ?? false,
         },
