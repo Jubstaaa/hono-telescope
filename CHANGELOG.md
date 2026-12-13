@@ -1,5 +1,17 @@
 # Changelog
 
+## [1.5.0](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.2...v1.5.0) (2026-12-13)
+
+
+### Features
+
+* **redact:** redact vendor token headers, header patterns, URL query secrets and the client IP ([cbf052b](https://github.com/Jubstaaa/hono-telescope/commit/cbf052b3d0be5076a62b25e032dfe5c66e35c9ab))
+
+
+### Bug Fixes
+
+* let bundlers tree-shake the package and add a size budget ([#161](https://github.com/Jubstaaa/hono-telescope/issues/161)) ([098918d](https://github.com/Jubstaaa/hono-telescope/commit/098918df7fa8fe5b44b1a65271a35929c095914c))
+
 ## [1.4.2](https://github.com/Jubstaaa/hono-telescope/compare/v1.4.1...v1.4.2) (2026-12-12)
 
 
