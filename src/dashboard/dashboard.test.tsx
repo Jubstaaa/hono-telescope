@@ -53,6 +53,7 @@ describe('dashboard accessibility', { timeout: 30_000 }, () => {
         )
 
         const rows = screen.getAllByRole('row').slice(1)
+
         expect(rows).toHaveLength(2)
         expect(within(rows[0]!).getByRole('link').getAttribute('href')).toBe(
             '/incoming-requests/a'
@@ -93,6 +94,7 @@ describe('dashboard accessibility', { timeout: 30_000 }, () => {
             { name: /Incoming Requests/ },
             SLOW
         )
+
         expect(link.getAttribute('href')).toBe('/incoming-requests')
     })
 
@@ -102,6 +104,7 @@ describe('dashboard accessibility', { timeout: 30_000 }, () => {
         for (const image of document.querySelectorAll('img')) {
             expect(image.hasAttribute('alt')).toBe(true)
         }
+
         expect(document.querySelectorAll('img').length).toBeGreaterThan(0)
     })
 
@@ -110,6 +113,7 @@ describe('dashboard accessibility', { timeout: 30_000 }, () => {
             .fn()
             .mockResolvedValueOnce(new Response('nope', { status: 500 }))
             .mockReturnValue(new Promise(() => undefined))
+
         vi.stubGlobal('fetch', fetchMock)
 
         renderAt(<Dashboard />)
@@ -153,6 +157,7 @@ describe('header actions', { timeout: 30_000 }, () => {
             name: /Switch to (light|dark) mode/,
         })
         const before = toggle.getAttribute('aria-label')
+
         fireEvent.click(toggle)
         expect(
             screen
@@ -184,6 +189,7 @@ describe('header actions', { timeout: 30_000 }, () => {
 
     it('hides the clear button on a read-only dashboard', () => {
         const meta = document.createElement('meta')
+
         meta.name = 'telescope-read-only'
         meta.content = 'true'
         document.head.append(meta)

@@ -9,7 +9,7 @@ export const LogList = () => {
         useList<LogResponse>('logs')
 
     return (
-        <ListPage onRefresh={refetch} refreshing={isRefreshing} title="Logs">
+        <ListPage refreshing={isRefreshing} title="Logs" onRefresh={refetch}>
             <LogTable entries={data} loading={isLoading} />
         </ListPage>
     )

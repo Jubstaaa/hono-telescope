@@ -5,13 +5,17 @@ import { parseStdioArgs } from './args.js'
 const URL_OK = 'http://localhost:3000/telescope/mcp'
 
 const expectOk = (parsed: ReturnType<typeof parseStdioArgs>) => {
-    if (!parsed.ok) throw new Error(`expected success, got: ${parsed.message}`)
+    if (!parsed.ok) {
+        throw new Error(`expected success, got: ${parsed.message}`)
+    }
 
     return parsed.args
 }
 
 const expectFailure = (parsed: ReturnType<typeof parseStdioArgs>) => {
-    if (parsed.ok) throw new Error('expected a failure')
+    if (parsed.ok) {
+        throw new Error('expected a failure')
+    }
 
     return parsed.message
 }

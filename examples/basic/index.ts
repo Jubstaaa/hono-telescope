@@ -43,6 +43,7 @@ const db = new DatabaseManager('example.db', database =>
 
 app.get('/', c => {
     console.log(`${formatDate()} GET /`)
+
     return c.json({
         endpoints: {
             external: {

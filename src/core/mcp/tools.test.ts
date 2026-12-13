@@ -18,6 +18,7 @@ async function connect(reader?: McpReader) {
     const [clientTransport, serverTransport] =
         InMemoryTransport.createLinkedPair()
     const client = new Client({ name: 'test', version: '0.0.0' })
+
     await Promise.all([
         server.connect(serverTransport),
         client.connect(clientTransport),
@@ -136,6 +137,7 @@ describe('tool calls', () => {
 
     it('applies the default limit for recent_exceptions', async () => {
         const { client, recorder } = await connect()
+
         for (let i = 0; i < 8; i += 1) {
             await recorder.record('exception', {
                 class: ExceptionClass.ERROR,

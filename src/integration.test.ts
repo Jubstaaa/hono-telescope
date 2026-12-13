@@ -17,6 +17,7 @@ afterEach(() => {
 
 function build() {
     const storage = memoryStorage()
+
     globalThis.fetch = (async () =>
         new Response(JSON.stringify({ token: 'upstream-secret' }), {
             headers: { 'content-type': 'application/json' },
@@ -33,11 +34,13 @@ function build() {
     const instrumented = telescope.instrumentBunSqlite(db)
 
     const app = new Hono()
+
     app.use('*', telescope.middleware())
     app.route('/telescope', telescope.dashboard())
 
     app.post('/orders', async c => {
         const body = await c.req.json<{ password?: string }>()
+
         console.log(
             'creating order for',
             body.password === undefined ? 'anon' : 'user'
@@ -76,6 +79,7 @@ describe('hono-telescope end to end', () => {
         expect(response.status).toBe(200)
 
         const [request] = await storage.list('incoming_request')
+
         expect(request!.headers.authorization).toBe('[REDACTED]')
         expect(request!.payload).toEqual({ password: '[REDACTED]' })
         expect(request!.response).toEqual({ charged: { token: '[REDACTED]' } })
@@ -111,6 +115,7 @@ describe('hono-telescope end to end', () => {
         expect(await response.text()).toBe('one two three')
 
         const [request] = await storage.list('incoming_request')
+
         expect(request!.uri).toBe('/tokens')
         expect(JSON.stringify(request!.response)).not.toContain('one')
     })
@@ -144,6 +149,7 @@ describe('mcp endpoint', () => {
 
     it('explains a failed request through recent_exceptions', async () => {
         const { app } = build()
+
         app.get('/boom', () => {
             console.log('about to fail')
             throw new Error('kaboom')
@@ -167,6 +173,7 @@ describe('mcp endpoint', () => {
 
     it('finds an error status that never threw, via minStatus', async () => {
         const { app } = build()
+
         app.get('/missing', c => c.json({ error: 'nope' }, 404))
 
         await app.request('/missing')
@@ -215,6 +222,7 @@ describe('mcp endpoint', () => {
 
     it('does not record its own traffic', async () => {
         const { app } = build()
+
         await app.request('/orders', {
             body: JSON.stringify({ password: 'x' }),
             headers: { 'content-type': 'application/json' },
@@ -224,6 +232,7 @@ describe('mcp endpoint', () => {
         const before = (await callTool(app, 'stats')) as {
             incomingRequests: { total: number }
         }
+
         await callTool(app, 'stats')
         const after = (await callTool(app, 'stats')) as {
             incomingRequests: { total: number }

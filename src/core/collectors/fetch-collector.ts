@@ -32,11 +32,15 @@ export function fetchCollector(options: FetchCollectorOptions = {}): Collector {
         redactKeys: options.redactHeaders ?? [...DEFAULT_REDACT_HEADERS],
     }
     let installed = false
+
     let uninstall = () => {}
 
     return {
         install(recorder: Recorder) {
-            if (installed) return uninstall
+            if (installed) {
+                return uninstall
+            }
+
             installed = true
 
             const original = globalThis.fetch
@@ -46,7 +50,10 @@ export function fetchCollector(options: FetchCollectorOptions = {}): Collector {
             globalThis.fetch = patched as typeof fetch
 
             uninstall = () => {
-                if (!installed) return
+                if (!installed) {
+                    return
+                }
+
                 installed = false
                 globalThis.fetch = original
             }
@@ -113,6 +120,7 @@ function headersOf(
                   : new Headers()
 
         const headers: Record<string, unknown> = {}
+
         source.forEach((value, key) => {
             headers[key] = value
         })
@@ -187,6 +195,7 @@ function responseHeadersOf(
     keys: HeaderMatcher[]
 ): Record<string, unknown> {
     const headers: Record<string, unknown> = {}
+
     response.headers.forEach((value, key) => {
         headers[key] = value
     })
@@ -195,7 +204,13 @@ function responseHeadersOf(
 }
 
 function urlOf(input: RequestInfo | URL): string {
-    if (typeof input === 'string') return input
-    if (input instanceof URL) return input.toString()
+    if (typeof input === 'string') {
+        return input
+    }
+
+    if (input instanceof URL) {
+        return input.toString()
+    }
+
     return input.url
 }

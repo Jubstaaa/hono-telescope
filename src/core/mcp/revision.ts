@@ -51,6 +51,7 @@ export async function handleMcpPost(
     const transport = new WebStandardStreamableHTTPServerTransport({
         enableJsonResponse: true,
     })
+
     await server.connect(transport)
 
     try {
@@ -93,6 +94,7 @@ function asParams(value: unknown): Params {
 function parseObject(text: string): Params | undefined {
     try {
         const parsed: unknown = JSON.parse(text)
+
         return typeof parsed === 'object' &&
             parsed !== null &&
             !Array.isArray(parsed)
@@ -107,10 +109,13 @@ async function restore(
     response: Response,
     { message, version }: Adapted
 ): Promise<Response> {
-    if (!response.headers.get('content-type')?.includes('json')) return response
+    if (!response.headers.get('content-type')?.includes('json')) {
+        return response
+    }
 
     const body = (await response.json()) as Record<string, unknown>
     const result = body.result
+
     if (typeof result !== 'object' || result === null) {
         return Response.json(body, { status: response.status })
     }
@@ -129,7 +134,9 @@ async function restore(
 }
 
 function sdkMessage({ message, version }: Adapted): Record<string, unknown> {
-    if (message.method !== 'initialize') return message
+    if (message.method !== 'initialize') {
+        return message
+    }
 
     return {
         ...message,
@@ -144,10 +151,14 @@ function sdkMessage({ message, version }: Adapted): Record<string, unknown> {
 
 function sdkRequest(request: Request, body: string): Request {
     const headers = new Headers(request.headers)
+
     headers.set('accept', 'application/json, text/event-stream')
     headers.set('content-type', 'application/json')
     const version = headers.get(VERSION_HEADER)
-    if (version) headers.set(VERSION_HEADER, sdkVersion(version))
+
+    if (version) {
+        headers.set(VERSION_HEADER, sdkVersion(version))
+    }
 
     return new Request(request.url, { body, headers, method: 'POST' })
 }
@@ -160,6 +171,7 @@ function sdkVersion(version: string | undefined): string {
 
 function unsupported({ message, version }: Adapted): Response {
     const id = message.id
+
     return Response.json({
         error: {
             code: UNSUPPORTED_PROTOCOL_VERSION_CODE,

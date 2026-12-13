@@ -54,7 +54,9 @@ export const QueryDetail = () => {
         isLoading,
     } = useDetail<QueryDetailResponse>('queries', id)
 
-    if (isLoading) return <Loader />
+    if (isLoading) {
+        return <Loader />
+    }
 
     if (error || !query) {
         return <ErrorAlert description="Failed to load query details" />

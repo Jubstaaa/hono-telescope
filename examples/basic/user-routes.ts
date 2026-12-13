@@ -7,6 +7,7 @@ import { formatDate } from './logging.js'
 const registerGetApiUsers = (app: Hono, db: DatabaseManager): void => {
     app.get('/api/users', async c => {
         console.log(`${formatDate()} GET /api/users`)
+
         try {
             const users = db.getAllUsers()
             const count = db.getUserCount()
@@ -40,6 +41,7 @@ const registerGetApiUsersId = (app: Hono, db: DatabaseManager): void => {
         console.log(
             `${formatDate()} GET /api/users/:id - ID: ${c.req.param('id')}`
         )
+
         try {
             const id = parseInt(c.req.param('id'))
 
@@ -88,6 +90,7 @@ const registerGetApiUsersId = (app: Hono, db: DatabaseManager): void => {
 const registerPostApiUsers = (app: Hono, db: DatabaseManager): void => {
     app.post('/api/users', async c => {
         console.log(`${formatDate()} POST /api/users`)
+
         try {
             const body = await c.req.json<Partial<User>>()
 
@@ -102,6 +105,7 @@ const registerPostApiUsers = (app: Hono, db: DatabaseManager): void => {
             }
 
             const existingUser = db.getUserByEmail(body.email)
+
             if (existingUser) {
                 return c.json(
                     {
@@ -149,6 +153,7 @@ const registerPutApiUsersId = (app: Hono, db: DatabaseManager): void => {
         console.log(
             `${formatDate()} PUT /api/users/:id - ID: ${c.req.param('id')}`
         )
+
         try {
             const id = parseInt(c.req.param('id'))
             const body = await c.req.json<Partial<User>>()
@@ -165,6 +170,7 @@ const registerPutApiUsersId = (app: Hono, db: DatabaseManager): void => {
 
             if (body.email) {
                 const existingUser = db.getUserByEmail(body.email)
+
                 if (existingUser && existingUser.id !== id) {
                     return c.json(
                         {
@@ -214,6 +220,7 @@ const registerDeleteApiUsersId = (app: Hono, db: DatabaseManager): void => {
         console.log(
             `${formatDate()} DELETE /api/users/:id - ID: ${c.req.param('id')}`
         )
+
         try {
             const id = parseInt(c.req.param('id'))
 

@@ -27,7 +27,9 @@ export function JsonCard({
     data: null | Record<string, unknown> | undefined
     title: string
 }) {
-    if (!data || Object.keys(data).length === 0) return null
+    if (!data || Object.keys(data).length === 0) {
+        return null
+    }
 
     return (
         <TitledCard title={title}>
@@ -58,9 +60,9 @@ function JsonViewer({ data }: { data: Record<string, unknown> }) {
             style={style}
             value={data}>
             <JsonView.String
-                render={({ ...props }, { value }) => {
-                    return <span {...props}>{String(value)}</span>
-                }}
+                render={({ ...props }, { value }) => (
+                    <span {...props}>{String(value)}</span>
+                )}
             />
         </JsonView>
     )

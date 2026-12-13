@@ -19,6 +19,7 @@ function build(overrides: TelescopeConfig = {}) {
     })
     const recorder = new Recorder(config.storage, config.context)
     const app = new Hono()
+
     app.use('*', createMiddleware(recorder, config))
 
     return { app, config, recorder, storage }
@@ -48,6 +49,7 @@ async function settleWithin(
 describe('createMiddleware', () => {
     it('records method, uri, status and duration', async () => {
         const { app, storage } = build()
+
         app.get('/hello', c => c.json({ ok: true }))
 
         await app.request('/hello')
@@ -64,6 +66,7 @@ describe('createMiddleware', () => {
 
     it('records the client IP from cf-connecting-ip before x-forwarded-for', async () => {
         const { app, storage } = build()
+
         app.get('/hello', c => c.text('ok'))
 
         await app.request('/hello', {
@@ -87,6 +90,7 @@ describe('createMiddleware', () => {
         const { app, storage } = build({
             redact: { headers: ['x-forwarded-for'] },
         })
+
         app.get('/hello', c => c.text('ok'))
 
         await app.request('/hello', {
@@ -99,6 +103,7 @@ describe('createMiddleware', () => {
 
     it('records the request payload and leaves it readable by the handler', async () => {
         const { app, storage } = build()
+
         app.post('/echo', async c => c.json(await c.req.json()))
 
         const response = await app.request('/echo', {
@@ -115,6 +120,7 @@ describe('createMiddleware', () => {
 
     it('redacts sensitive headers and body keys', async () => {
         const { app, storage } = build()
+
         app.post('/login', c => c.json({ ok: true }))
 
         await app.request('/login', {
@@ -127,12 +133,14 @@ describe('createMiddleware', () => {
         })
 
         const [entry] = await storage.list('incoming_request')
+
         expect(entry!.headers.authorization).toBe('[REDACTED]')
         expect(entry!.payload.password).toBe('[REDACTED]')
     })
 
     it('records an exception and lets the app error handler run', async () => {
         const { app, storage } = build()
+
         app.get('/boom', () => {
             throw new Error('kaboom')
         })
@@ -144,6 +152,7 @@ describe('createMiddleware', () => {
         expect(await response.json()).toEqual({ handled: 'kaboom' })
 
         const [exception] = await storage.list('exception')
+
         expect(exception).toMatchObject({ message: 'kaboom' })
         expect(exception!.parent_id).toBe(
             (await storage.list('incoming_request'))[0]!.id
@@ -155,19 +164,23 @@ describe('createMiddleware', () => {
 
     it('correlates child entries with the request', async () => {
         const { app, recorder, storage } = build()
+
         app.get('/work', async c => {
             await recorder.record('log', { level: 1, message: 'inside' })
+
             return c.json({ ok: true })
         })
 
         await app.request('/work')
 
         const [request] = await storage.list('incoming_request')
+
         expect(await storage.findByParent('log', request!.id)).toHaveLength(1)
     })
 
     it('does not record the dashboard path', async () => {
         const { app, storage } = build({ dashboardPath: '/telescope' })
+
         app.get('/telescope/api/stats', c => c.json({}))
 
         await app.request('/telescope/api/stats')
@@ -177,6 +190,7 @@ describe('createMiddleware', () => {
 
     it('skips static assets when ignoreStaticAssets is on', async () => {
         const { app, storage } = build()
+
         app.get('/app.css', c => c.text('body{}'))
 
         await app.request('/app.css')
@@ -186,6 +200,7 @@ describe('createMiddleware', () => {
 
     it('ignores the default `.well-known` prefix', async () => {
         const { app, storage } = build()
+
         app.get('/.well-known/acme-challenge/:token', c => c.text('ok'))
 
         await app.request('/.well-known/acme-challenge/abc')
@@ -195,6 +210,7 @@ describe('createMiddleware', () => {
 
     it('records a static asset path when the option is off', async () => {
         const { app, storage } = build({ ignoreStaticAssets: false })
+
         app.get('/app.css', c => c.text('body{}'))
 
         await app.request('/app.css')
@@ -204,6 +220,7 @@ describe('createMiddleware', () => {
 
     it('does not read a streaming response', async () => {
         const { app, storage } = build()
+
         app.get(
             '/stream',
             () =>
@@ -222,6 +239,7 @@ describe('createMiddleware', () => {
 
     it('releases a streamText response before the stream finishes', async () => {
         const { app, storage } = build()
+
         app.get('/tokens', c =>
             streamText(c, async stream => {
                 for (const token of ['alpha ', 'beta ', 'gamma']) {
@@ -239,12 +257,14 @@ describe('createMiddleware', () => {
         expect(await response.text()).toBe('alpha beta gamma')
 
         const [entry] = await storage.list('incoming_request')
+
         expect(entry!.response).toEqual({})
         expect(JSON.stringify(entry!.response)).not.toContain('alpha')
     })
 
     it('redacts sensitive keys in the recorded response body', async () => {
         const { app, storage } = build()
+
         app.post('/login', c =>
             c.json({
                 token: 'eyJhbGciOi.SECRET',
@@ -262,9 +282,11 @@ describe('createMiddleware', () => {
 
     it('caps a chunked request body that declares no content-length', async () => {
         const { app, storage } = build({ capture: { maxBodySize: 100 } })
+
         app.post('/bulk', c => c.json({ ok: true }))
 
         const body = JSON.stringify({ data: 'x'.repeat(4096) })
+
         await app.request('/bulk', {
             body: new ReadableStream<Uint8Array>({
                 start(controller) {
@@ -279,12 +301,14 @@ describe('createMiddleware', () => {
         })
 
         const [entry] = await storage.list('incoming_request')
+
         expect(entry!.payload).toMatchObject({ truncated: true })
         expect(JSON.stringify(entry!.payload).length).toBeLessThan(200)
     })
 
     it('records a text body under `body` and leaves it readable by the handler', async () => {
         const { app, storage } = build()
+
         app.post('/notes', async c => c.text(await c.req.text()))
 
         const response = await app.request('/notes', {
@@ -301,6 +325,7 @@ describe('createMiddleware', () => {
 
     it('leaves a JSON body readable by the handler through both text() and json()', async () => {
         const { app, storage } = build()
+
         app.post('/echo', async c => {
             const text = await c.req.text()
             const json = await c.req.json()
@@ -325,6 +350,7 @@ describe('createMiddleware', () => {
 
     it('leaves the raw request unread for handlers that read it directly', async () => {
         const { app, storage } = build()
+
         app.post('/raw', async c => c.json(await c.req.raw.json()))
 
         const response = await app.request('/raw', {
@@ -342,6 +368,7 @@ describe('createMiddleware', () => {
 
     it('records a form body and leaves the raw form readable', async () => {
         const { app, storage } = build()
+
         app.post('/form', async c => {
             const form = await c.req.raw.formData()
 
@@ -356,12 +383,14 @@ describe('createMiddleware', () => {
 
         expect(await response.json()).toEqual({ name: 'ada' })
         const payload = (await storage.list('incoming_request'))[0]!.payload
+
         expect(payload).toMatchObject({ name: 'ada' })
         expect(payload).not.toMatchObject({ password: 'secret' })
     })
 
     it('wraps a JSON array request body under `body` and still redacts inside it', async () => {
         const { app, storage } = build()
+
         app.post('/bulk', c => c.json({ ok: true }))
 
         await app.request('/bulk', {
@@ -377,6 +406,7 @@ describe('createMiddleware', () => {
 
     it('wraps a JSON array response body under `response`', async () => {
         const { app, storage } = build()
+
         app.get('/list', c => c.json([1, 2, 3]))
 
         await app.request('/list')
@@ -388,6 +418,7 @@ describe('createMiddleware', () => {
 
     it('records an empty payload for a bodyless JSON POST', async () => {
         const { app, storage } = build()
+
         app.post('/empty', c => c.json({ ok: true }))
 
         await app.request('/empty', {
@@ -400,6 +431,7 @@ describe('createMiddleware', () => {
 
     it('records an empty payload for a GET carrying a JSON content-type', async () => {
         const { app, storage } = build()
+
         app.get('/nobody', c => c.json({ ok: true }))
 
         await app.request('/nobody', {
@@ -413,9 +445,11 @@ describe('createMiddleware', () => {
     it('completes an oversize json response and records only its metadata', async () => {
         const { app, storage } = build({ capture: { maxBodySize: 50 } })
         const payload = { data: 'x'.repeat(500) }
+
         app.get('/big', c => c.json(payload))
 
         const request = Promise.resolve(app.request('/big'))
+
         expect(await settleWithin(request)).toBe('completed')
 
         expect(await (await request).json()).toEqual(payload)
@@ -428,9 +462,11 @@ describe('createMiddleware', () => {
     it('completes an oversize text response and records only its metadata', async () => {
         const { app, storage } = build({ capture: { maxBodySize: 50 } })
         const body = 'y'.repeat(500)
+
         app.get('/big-text', c => c.text(body))
 
         const request = Promise.resolve(app.request('/big-text'))
+
         expect(await settleWithin(request)).toBe('completed')
 
         expect(await (await request).text()).toBe(body)
@@ -452,6 +488,7 @@ describe('createMiddleware', () => {
         })
         const recorder = new Recorder(config.storage, config.context)
         const host = new Hono()
+
         host.use('*', createMiddleware(recorder, config))
         host.get('/ok', c => c.text('fine'))
         host.get('/boom', () => {
@@ -460,10 +497,12 @@ describe('createMiddleware', () => {
         host.onError((error, c) => c.text(error.message, 500))
 
         const ok = await host.request('/ok')
+
         expect(ok.status).toBe(200)
         expect(await ok.text()).toBe('fine')
 
         const boom = await host.request('/boom')
+
         expect(await boom.text()).toBe('original')
     })
 })

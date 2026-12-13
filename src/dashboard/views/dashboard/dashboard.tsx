@@ -64,7 +64,7 @@ export const Dashboard = () => {
         return (
             <ErrorAlert
                 action={
-                    <Button onClick={refetch} size="sm" variant="outline">
+                    <Button size="sm" variant="outline" onClick={refetch}>
                         Retry
                     </Button>
                 }
@@ -84,7 +84,7 @@ export const Dashboard = () => {
 
             <div className="grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-5">
                 {statsCards.map(stat => (
-                    <Link className="group block" key={stat.key} to={stat.path}>
+                    <Link key={stat.key} className="group block" to={stat.path}>
                         <Card className="group-hover:ring-foreground/20 h-full transition-shadow group-hover:shadow-md">
                             <CardHeader>
                                 <CardTitle className="text-muted-foreground truncate text-sm font-normal">

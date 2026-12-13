@@ -14,7 +14,9 @@ import { type PostResult, runStdioBridge } from './stdio-bridge.js'
 async function* chunks(
     ...values: (string | Uint8Array)[]
 ): AsyncGenerator<string | Uint8Array> {
-    for (const value of values) yield value
+    for (const value of values) {
+        yield value
+    }
 }
 
 function collect() {
@@ -43,6 +45,7 @@ function buildApp(overrides: TelescopeConfig = {}) {
         ...overrides,
     })
     const app = new Hono()
+
     app.route(
         config.dashboardPath,
         createDashboard(new Recorder(config.storage, config.context), config)

@@ -44,9 +44,9 @@ export function BackButton({
             <Button
                 aria-label="Back"
                 disabled={!canGoBack}
-                onClick={onBack}
                 size="icon"
-                variant="outline">
+                variant="outline"
+                onClick={onBack}>
                 <ArrowLeftIcon />
             </Button>
         </WithTooltip>
@@ -95,10 +95,10 @@ export function ClearDataButton({
                 <AlertDialogFooter>
                     <AlertDialogCancel>Cancel</AlertDialogCancel>
                     <AlertDialogAction
+                        variant="destructive"
                         onClick={() => {
                             void handleClear()
-                        }}
-                        variant="destructive">
+                        }}>
                         Clear everything
                     </AlertDialogAction>
                 </AlertDialogFooter>
@@ -142,9 +142,9 @@ export function LiveModeButton({
                     liveMode ? 'Turn off live mode' : 'Turn on live mode'
                 }
                 aria-pressed={liveMode}
-                onClick={onToggle}
                 size="icon"
-                variant="outline">
+                variant="outline"
+                onClick={onToggle}>
                 <RadarIcon
                     className={cn(
                         liveMode &&
@@ -164,9 +164,9 @@ export function ThemeButton() {
         <WithTooltip label={label}>
             <Button
                 aria-label={label}
-                onClick={toggleTheme}
                 size="icon"
-                variant="outline">
+                variant="outline"
+                onClick={toggleTheme}>
                 {isDark ? <SunIcon /> : <MoonIcon />}
             </Button>
         </WithTooltip>

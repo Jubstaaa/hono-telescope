@@ -17,6 +17,7 @@ export function parseStdioArgs(
     env: Record<string, string | undefined>
 ): ParsedStdioArgs {
     let values: { header?: string[]; url?: string }
+
     try {
         ;({ values } = parseArgs({
             args: argv,
@@ -34,10 +35,16 @@ export function parseStdioArgs(
         env.TELESCOPE_HEADER,
         ...(values.header ?? []),
     ])
-    if (typeof headers === 'string') return failure(headers)
+
+    if (typeof headers === 'string') {
+        return failure(headers)
+    }
 
     const url = checkUrl(values.url ?? env.TELESCOPE_URL)
-    if (url.problem !== undefined) return failure(url.problem)
+
+    if (url.problem !== undefined) {
+        return failure(url.problem)
+    }
 
     return { args: { headers, url: url.value }, ok: true }
 }
@@ -51,8 +58,9 @@ function addHeader(
         separator === -1 ? '' : raw.slice(0, separator).trim().toLowerCase()
     const value = raw.slice(separator + 1).trim()
 
-    if (name.length === 0 || value.length === 0)
+    if (name.length === 0 || value.length === 0) {
         return `invalid header "${raw}", ${HEADER_SHAPE}`
+    }
 
     headers[name] = value
 
@@ -70,6 +78,7 @@ function checkUrl(
     }
 
     let parsed: URL
+
     try {
         parsed = new URL(url)
     } catch {
@@ -89,10 +98,17 @@ function collectHeaders(
     raws: (string | undefined)[]
 ): Record<string, string> | string {
     const headers: Record<string, string> = {}
+
     for (const raw of raws) {
-        if (raw === undefined) continue
+        if (raw === undefined) {
+            continue
+        }
+
         const problem = addHeader(headers, raw)
-        if (problem !== undefined) return problem
+
+        if (problem !== undefined) {
+            return problem
+        }
     }
 
     return headers

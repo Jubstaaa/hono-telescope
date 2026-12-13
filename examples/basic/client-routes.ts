@@ -10,6 +10,7 @@ import { formatDate } from './logging.js'
 const registerPostApiImportUsers = (app: Hono, db: DatabaseManager): void => {
     app.post('/api/import-users', async c => {
         console.log(`${formatDate()} POST /api/import-users`)
+
         try {
             const response = await fetch(
                 'https://jsonplaceholder.typicode.com/users'
@@ -22,6 +23,7 @@ const registerPostApiImportUsers = (app: Hono, db: DatabaseManager): void => {
             for (const externalUser of externalUsers) {
                 try {
                     const existingUser = db.getUserByEmail(externalUser.email)
+
                     if (existingUser) {
                         errors.push(`${externalUser.email} already exists`)
                         continue
@@ -45,7 +47,7 @@ const registerPostApiImportUsers = (app: Hono, db: DatabaseManager): void => {
 
             return c.json({
                 data: {
-                    errors: errors,
+                    errors,
                     imported: importedUsers,
                     importedCount: importedUsers.length,
                     totalFetched: externalUsers.length,
@@ -74,6 +76,7 @@ const registerPostApiDbError = (app: Hono, db: DatabaseManager): void => {
         console.log(`${formatDate()} POST /api/db-error`)
 
         const email = 'duplicate@telescope.demo'
+
         if (!db.getUserByEmail(email)) {
             db.createUser({
                 email,
@@ -142,6 +145,7 @@ const registerPostApiWebhook = (app: Hono): void => {
 const registerGetApiAxiosTest = (app: Hono): void => {
     app.get('/api/axios-test', async c => {
         console.log(`${formatDate()} GET /api/axios-test`)
+
         try {
             const getResponse = await axios.get(
                 'https://jsonplaceholder.typicode.com/posts/1'
@@ -157,6 +161,7 @@ const registerGetApiAxiosTest = (app: Hono): void => {
             )
 
             let errorResponse = null
+
             try {
                 await axios.get(
                     'https://jsonplaceholder.typicode.com/posts/999999'
@@ -164,6 +169,7 @@ const registerGetApiAxiosTest = (app: Hono): void => {
             } catch (error: unknown) {
                 const axiosError =
                     error instanceof Error ? error : new Error(String(error))
+
                 errorResponse = {
                     message: axiosError.message,
                     status:
@@ -208,6 +214,7 @@ const registerGetApiAxiosTest = (app: Hono): void => {
 const registerGetApiMixedClientsTest = (app: Hono): void => {
     app.get('/api/mixed-clients-test', async c => {
         console.log(`${formatDate()} GET /api/mixed-clients-test`)
+
         try {
             const results = []
 

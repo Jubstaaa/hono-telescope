@@ -25,7 +25,9 @@ export const ExceptionDetail = () => {
         isLoading,
     } = useDetail<ExceptionDetailResponse>('exceptions', id)
 
-    if (isLoading) return <Loader />
+    if (isLoading) {
+        return <Loader />
+    }
 
     if (error || !entry) {
         return <ErrorAlert description="Failed to load exception details" />

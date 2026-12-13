@@ -10,11 +10,15 @@ const SURVIVING_MODE =
 
 export function exceptionCollector(): Collector {
     let installed = false
+
     let uninstall = () => {}
 
     return {
         install(recorder: Recorder) {
-            if (installed) return uninstall
+            if (installed) {
+                return uninstall
+            }
+
             installed = true
 
             const record = (error: Error) => {
@@ -28,8 +32,12 @@ export function exceptionCollector(): Collector {
             }
 
             let reraised: unknown
+
             const onUncaught = (error: unknown) => {
-                if (error === reraised) return
+                if (error === reraised) {
+                    return
+                }
+
                 record(
                     error instanceof Error ? error : new Error(String(error))
                 )
@@ -41,18 +49,23 @@ export function exceptionCollector(): Collector {
                 )
 
                 const [first] = process.listeners('unhandledRejection')
+
                 if (first === onRejection && rejectionIsFatal()) {
                     reraised = reason
                     throw reason
                 }
             }
+
             telescopeListeners.add(onRejection)
 
             process.on('uncaughtExceptionMonitor', onUncaught)
             process.on('unhandledRejection', onRejection)
 
             uninstall = () => {
-                if (!installed) return
+                if (!installed) {
+                    return
+                }
+
                 installed = false
 
                 process.removeListener('uncaughtExceptionMonitor', onUncaught)
@@ -70,7 +83,10 @@ function rejectionIsFatal(): boolean {
     const flags = [...process.execArgv, process.env.NODE_OPTIONS ?? ''].join(
         ' '
     )
-    if (SURVIVING_MODE.test(flags)) return false
+
+    if (SURVIVING_MODE.test(flags)) {
+        return false
+    }
 
     return process
         .listeners('unhandledRejection')

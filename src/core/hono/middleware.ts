@@ -64,6 +64,7 @@ export function createMiddleware(
     return async (c, next) => {
         if (shouldIgnore(c.req.path, config)) {
             await next()
+
             return
         }
 
@@ -103,23 +104,32 @@ async function readRequestBody(
     c: Context,
     config: ResolvedConfig
 ): Promise<Record<string, unknown>> {
-    if (!config.capture.requestBody) return {}
+    if (!config.capture.requestBody) {
+        return {}
+    }
 
     const contentType = c.req.header('content-type') ?? null
     const isForm = contentType?.includes('x-www-form-urlencoded') ?? false
-    if (!isCapturableContentType(contentType) && !isForm) return {}
+
+    if (!isCapturableContentType(contentType) && !isForm) {
+        return {}
+    }
 
     const overflow = declaredOverflow(
         c.req.header('content-length'),
         config.capture.maxBodySize
     )
-    if (overflow) return overflow
+
+    if (overflow) {
+        return overflow
+    }
 
     try {
         const copy = c.req.raw.clone()
         const body = isForm
             ? Object.fromEntries(new URLSearchParams(await copy.text()))
             : await readTextBody(copy, c, config)
+
         return (redactBody(body, config.redact.bodyKeys) ?? {}) as Record<
             string,
             unknown
@@ -135,13 +145,20 @@ async function readTextBody(
     config: ResolvedConfig
 ): Promise<unknown> {
     const text = await copy.text()
-    if (text === '') return {}
+
+    if (text === '') {
+        return {}
+    }
 
     const size = Buffer.byteLength(text)
-    if (size > config.capture.maxBodySize) return { size, truncated: true }
 
-    if (!(c.req.header('content-type') ?? '').toLowerCase().includes('json'))
+    if (size > config.capture.maxBodySize) {
+        return { size, truncated: true }
+    }
+
+    if (!(c.req.header('content-type') ?? '').toLowerCase().includes('json')) {
         return { body: text }
+    }
 
     return parseJsonBody(text, 'body')
 }
@@ -165,6 +182,7 @@ let reportedRecordingFailure = false
 
 function clientIp(headers: Record<string, unknown>): string {
     const value = headers['cf-connecting-ip'] ?? headers['x-forwarded-for']
+
     return typeof value === 'string' ? value : 'unknown'
 }
 
@@ -203,6 +221,7 @@ async function recordResponse(
     const response = c.res
 
     let capturedResponse: Record<string, unknown>
+
     try {
         capturedResponse =
             (await captureResponseBody(
@@ -234,6 +253,7 @@ function responseHeadersOf(
     config: ResolvedConfig
 ): Record<string, unknown> {
     const headers: Record<string, unknown> = {}
+
     response.headers.forEach((value, key) => {
         headers[key] = value
     })
@@ -245,18 +265,23 @@ async function safely(work: Promise<unknown>): Promise<void> {
     try {
         await work
     } catch (error) {
-        if (reportedRecordingFailure) return
+        if (reportedRecordingFailure) {
+            return
+        }
+
         reportedRecordingFailure = true
         console.error('[telescope] recording failed:', error)
     }
 }
 
 function shouldIgnore(path: string, config: ResolvedConfig): boolean {
-    if (config.ignorePaths.some(ignored => path.startsWith(ignored)))
+    if (config.ignorePaths.some(ignored => path.startsWith(ignored))) {
         return true
+    }
 
     if (config.ignoreStaticAssets) {
         const lowered = path.toLowerCase()
+
         return IGNORED_STATIC_EXTENSIONS.some(extension =>
             lowered.endsWith(extension)
         )

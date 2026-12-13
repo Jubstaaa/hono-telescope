@@ -8,6 +8,7 @@ import { consoleCollector } from './console-collector.js'
 
 const build = () => {
     const storage = memoryStorage()
+
     return { recorder: new Recorder(storage, alsContext()), storage }
 }
 
@@ -33,6 +34,7 @@ describe('consoleCollector', () => {
 
     it('maps each console method to a level', async () => {
         const { recorder, storage } = build()
+
         vi.spyOn(process.stdout, 'write').mockReturnValue(true)
         vi.spyOn(process.stderr, 'write').mockReturnValue(true)
         const uninstall = consoleCollector().install(recorder)
@@ -48,6 +50,7 @@ describe('consoleCollector', () => {
         const levels = (await storage.list('log'))
             .map(entry => entry.level)
             .sort()
+
         expect(levels).toEqual(
             [LogLevel.DEBUG, LogLevel.WARNING, LogLevel.ERROR].sort()
         )
@@ -58,6 +61,7 @@ describe('consoleCollector', () => {
         const original = console.log
 
         const uninstall = consoleCollector().install(recorder)
+
         expect(console.log).not.toBe(original)
 
         uninstall()
@@ -66,6 +70,7 @@ describe('consoleCollector', () => {
 
     it('is idempotent: a second install does not double-patch', async () => {
         const { recorder, storage } = build()
+
         vi.spyOn(process.stdout, 'write').mockReturnValue(true)
         const collector = consoleCollector()
 
@@ -83,6 +88,7 @@ describe('consoleCollector', () => {
 
     it('does not record an exception entry for console.error', async () => {
         const { recorder, storage } = build()
+
         vi.spyOn(process.stderr, 'write').mockReturnValue(true)
         const uninstall = consoleCollector().install(recorder)
 

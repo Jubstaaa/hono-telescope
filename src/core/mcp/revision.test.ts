@@ -19,6 +19,7 @@ import { mountMcp } from './routes.js'
 function build() {
     const recorder = new Recorder(memoryStorage(), alsContext())
     const app = new Hono()
+
     mountMcp(app, recorder)
 
     return { app, recorder }
@@ -163,8 +164,10 @@ describe('protocol revisions', () => {
 describe('the official client', () => {
     it('lists and calls tools over the Streamable HTTP transport', async () => {
         const { app, recorder } = build()
+
         await recorder.record('log', { level: 1, message: 'hello' })
         const client = new Client({ name: 'test', version: '0.0.0' })
+
         await client.connect(
             new StreamableHTTPClientTransport(new URL('http://localhost/mcp'), {
                 fetch: async (input, init) =>

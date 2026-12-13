@@ -21,7 +21,9 @@ const WRONG_URL_HINT =
 const looksLikeHtml = (body: string) => body.trimStart().startsWith('<')
 
 function describeBody(body: string): string {
-    if (looksLikeHtml(body)) return 'an HTML page'
+    if (looksLikeHtml(body)) {
+        return 'an HTML page'
+    }
 
     return body.length > SNIPPET_LIMIT
         ? `${body.slice(0, SNIPPET_LIMIT)}...`
@@ -43,9 +45,13 @@ export async function runStdioBridge(io: StdioBridgeIo): Promise<void> {
 
     for await (const line of lines) {
         const trimmed = line.trim()
-        if (trimmed.length === 0) continue
+
+        if (trimmed.length === 0) {
+            continue
+        }
 
         const task = relay(io, trimmed)
+
         inFlight.add(task)
         void task.finally(() => inFlight.delete(task))
     }
@@ -57,7 +63,10 @@ function fail(io: StdioBridgeIo, line: string, message: string): void {
     console.error(`hono-telescope mcp-stdio: ${message}`)
 
     const id = requestId(line)
-    if (id === null) return
+
+    if (id === null) {
+        return
+    }
 
     io.writeLine(
         JSON.stringify({
@@ -70,6 +79,7 @@ function fail(io: StdioBridgeIo, line: string, message: string): void {
 
 async function relay(io: StdioBridgeIo, line: string): Promise<void> {
     let result: PostResult
+
     try {
         result = await io.post(line)
     } catch (error) {
@@ -94,9 +104,13 @@ async function relay(io: StdioBridgeIo, line: string): Promise<void> {
     }
 
     const body = result.body.trim()
-    if (body.length === 0) return
+
+    if (body.length === 0) {
+        return
+    }
 
     let parsed: unknown
+
     try {
         parsed = JSON.parse(body)
     } catch {
@@ -116,7 +130,10 @@ async function relay(io: StdioBridgeIo, line: string): Promise<void> {
 function requestId(line: string): null | number | string {
     try {
         const parsed: unknown = JSON.parse(line)
-        if (typeof parsed !== 'object' || parsed === null) return null
+
+        if (typeof parsed !== 'object' || parsed === null) {
+            return null
+        }
 
         const { id } = parsed as Record<string, unknown>
 

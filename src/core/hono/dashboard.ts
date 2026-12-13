@@ -99,6 +99,7 @@ export function createDashboard(
 
     app.get('/*', c => {
         c.header('Cache-Control', 'no-transform')
+
         return c.html(html)
     })
 
@@ -141,6 +142,7 @@ function mountApi(app: Hono, recorder: Recorder, readOnly: boolean): void {
     if (!readOnly) {
         app.post('/api/clear', async c => {
             await recorder.clear()
+
             return c.json({
                 message: 'All data cleared successfully',
                 success: true,
@@ -150,7 +152,10 @@ function mountApi(app: Hono, recorder: Recorder, readOnly: boolean): void {
 
     app.get('/api/:resource', async c => {
         const type = RESOURCES[c.req.param('resource')]
-        if (!type) return c.json({ error: 'Not found' }, 404)
+
+        if (!type) {
+            return c.json({ error: 'Not found' }, 404)
+        }
 
         const entries = await recorder.list(type)
         const map = MAPPERS[type] as (entry: unknown) => unknown
@@ -160,12 +165,20 @@ function mountApi(app: Hono, recorder: Recorder, readOnly: boolean): void {
 
     app.get('/api/:resource/:id', async c => {
         const type = RESOURCES[c.req.param('resource')]
-        if (!type) return c.json({ error: 'Not found' }, 404)
+
+        if (!type) {
+            return c.json({ error: 'Not found' }, 404)
+        }
 
         const entry = await recorder.find(type, c.req.param('id'))
-        if (!entry) return c.json({ error: 'Not found' }, 404)
 
-        if (type !== 'incoming_request') return c.json(entry)
+        if (!entry) {
+            return c.json({ error: 'Not found' }, 404)
+        }
+
+        if (type !== 'incoming_request') {
+            return c.json(entry)
+        }
 
         const [logs, queries, exceptions, outgoingRequests] = await Promise.all(
             [
@@ -191,17 +204,23 @@ function mountApi(app: Hono, recorder: Recorder, readOnly: boolean): void {
 function mountAssets(app: Hono): void {
     app.get('/assets/:file', c => {
         const asset = DASHBOARD_ASSETS[c.req.param('file')]
-        if (!asset) return c.json({ error: 'Not found' }, 404)
+
+        if (!asset) {
+            return c.json({ error: 'Not found' }, 404)
+        }
 
         c.header('Content-Type', asset.contentType)
 
         c.header('Cache-Control', 'max-age=31536000, immutable')
+
         return c.body(asset.body)
     })
 }
 
 function sameHost(origin: string, c: Context): boolean {
-    if (!URL.canParse(origin)) return false
+    if (!URL.canParse(origin)) {
+        return false
+    }
 
     return new URL(origin).host === new URL(c.req.url).host
 }

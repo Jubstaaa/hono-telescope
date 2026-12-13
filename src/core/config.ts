@@ -117,6 +117,7 @@ export function resolveConfig(config: TelescopeConfig = {}): ResolvedConfig {
 
 function normalisePath(path: string): string {
     const withLeading = path.startsWith('/') ? path : `/${path}`
+
     return withLeading.length > 1
         ? withLeading.replace(/\/+$/, '')
         : withLeading

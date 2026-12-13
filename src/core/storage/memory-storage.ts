@@ -13,10 +13,15 @@ export function memoryStorage(
 
     const bucket = (type: EntryType): BaseEntry[] => {
         const existing = buckets.get(type)
-        if (existing) return existing
+
+        if (existing) {
+            return existing
+        }
 
         const created: BaseEntry[] = []
+
         buckets.set(type, created)
+
         return created
     }
 
@@ -31,6 +36,7 @@ export function memoryStorage(
 
         async find<T extends EntryType>(type: T, id: string) {
             const found = bucket(type).find(entry => entry.id === id)
+
             return (found ?? null) as EntryMap[T] | null
         },
 
@@ -47,12 +53,15 @@ export function memoryStorage(
                 opts.limit === undefined
                     ? newestFirst.slice(offset)
                     : newestFirst.slice(offset, offset + opts.limit)
+
             return sliced as EntryMap[T][]
         },
 
         async record(type, entry) {
             const entries = bucket(type)
+
             entries.push(entry)
+
             if (entries.length > maxEntries) {
                 entries.splice(0, entries.length - maxEntries)
             }

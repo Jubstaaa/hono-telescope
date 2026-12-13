@@ -64,6 +64,7 @@ export class Recorder {
         } as EntryMap[T]
 
         await this.storage.record(type, entry)
+
         return entry.id
     }
 

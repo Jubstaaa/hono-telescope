@@ -23,7 +23,9 @@ export const LogDetail = () => {
         isLoading,
     } = useDetail<LogDetailResponse>('logs', id)
 
-    if (isLoading) return <Loader />
+    if (isLoading) {
+        return <Loader />
+    }
 
     if (error || !entry) {
         return <ErrorAlert description="Failed to load log details" />

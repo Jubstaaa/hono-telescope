@@ -36,7 +36,9 @@ describe('alsContext', () => {
     it('keeps concurrent runs isolated', async () => {
         const context = alsContext()
         const seen: string[] = []
+
         let releaseSlow: () => void = () => {}
+
         const slowGate = new Promise<void>(resolve => {
             releaseSlow = resolve
         })

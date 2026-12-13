@@ -9,7 +9,7 @@ export const QueryList = () => {
         useList<QueryResponse>('queries')
 
     return (
-        <ListPage onRefresh={refetch} refreshing={isRefreshing} title="Queries">
+        <ListPage refreshing={isRefreshing} title="Queries" onRefresh={refetch}>
             <QueryTable entries={data} loading={isLoading} />
         </ListPage>
     )

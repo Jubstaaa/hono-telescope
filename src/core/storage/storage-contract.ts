@@ -12,6 +12,7 @@ export function runStorageContract(
     describe(`StorageAdapter contract: ${name}`, () => {
         it('records an entry and finds it by id', async () => {
             const storage = factory()
+
             await storage.record('log', logEntry('a'))
 
             expect(await storage.find('log', 'a')).toMatchObject({ id: 'a' })
@@ -25,6 +26,7 @@ export function runStorageContract(
 
         it('lists newest first', async () => {
             const storage = factory()
+
             await storage.record('log', logEntry('a'))
             await storage.record('log', logEntry('b'))
 
@@ -36,6 +38,7 @@ export function runStorageContract(
 
         it('applies limit and offset to the newest-first order', async () => {
             const storage = factory()
+
             await storage.record('log', logEntry('a'))
             await storage.record('log', logEntry('b'))
             await storage.record('log', logEntry('c'))
@@ -52,6 +55,7 @@ export function runStorageContract(
 
         it('finds children by parent id, oldest first', async () => {
             const storage = factory()
+
             await storage.record('log', logEntry('a', 'req-1'))
             await storage.record('log', logEntry('b', 'req-2'))
             await storage.record('log', logEntry('c', 'req-1'))
@@ -63,6 +67,7 @@ export function runStorageContract(
 
         it('keeps entry types isolated from each other', async () => {
             const storage = factory()
+
             await storage.record('log', logEntry('a'))
 
             expect(await storage.count('log')).toBe(1)
@@ -72,6 +77,7 @@ export function runStorageContract(
 
         it('clears every type', async () => {
             const storage = factory()
+
             await storage.record('log', logEntry('a'))
             await storage.clear()
 

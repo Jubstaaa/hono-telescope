@@ -10,9 +10,9 @@ export const ExceptionList = () => {
 
     return (
         <ListPage
-            onRefresh={refetch}
             refreshing={isRefreshing}
-            title="Exceptions">
+            title="Exceptions"
+            onRefresh={refetch}>
             <ExceptionTable entries={data} loading={isLoading} />
         </ListPage>
     )
