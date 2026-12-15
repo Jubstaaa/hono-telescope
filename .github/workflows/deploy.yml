@@ -26,7 +26,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
         permissions:
             contents: read
             packages: write
@@ -50,7 +50,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
         with:
             base-urls: https://hono-telescope.ilkerbalcilar.com
             wait-for-url: 60
