@@ -1,0 +1,18 @@
+name: GHCR cleanup
+
+on:
+    schedule:
+        - cron: '15 3 * * 1'
+    workflow_dispatch:
+
+permissions: {}
+
+concurrency:
+    group: ${{ github.workflow }}
+    cancel-in-progress: false
+
+jobs:
+    cleanup:
+        permissions:
+            packages: write
+        uses: Jubstaaa/deploy-actions/.github/workflows/ghcr-cleanup.yml@b7a6d8b26f675b07da03f95e3c875e1e47a9e3ab # v8.7.0
