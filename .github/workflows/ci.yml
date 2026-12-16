@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
     gate:
-        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/quality-gate.yml@793904d7e12d288c3a732c0cf83db63e69351667 # v8.8.1
         with:
             build: false
             node-version-file: .node-version
@@ -43,7 +43,7 @@ jobs:
             packages: write
             id-token: write
             attestations: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/image.yml@793904d7e12d288c3a732c0cf83db63e69351667 # v8.8.1
         with:
             image: ghcr.io/jubstaaa/hono-telescope
             file: examples/basic/Dockerfile
@@ -51,7 +51,7 @@ jobs:
 
     smoke:
         if: ${{ github.event_name == 'pull_request' }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@fe1ed152bbb10a821660c7b27ac2a1cd1f82af34 # v8.7.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@793904d7e12d288c3a732c0cf83db63e69351667 # v8.8.1
         with:
             build-script: prepare
             start-command: env PORT=3001 bun run start
