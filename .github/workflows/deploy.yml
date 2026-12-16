@@ -26,7 +26,7 @@ jobs:
     deploy:
         needs: ci
         if: ${{ !cancelled() }}
-        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@793904d7e12d288c3a732c0cf83db63e69351667 # v8.8.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/kamal-deploy.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         permissions:
             contents: read
             packages: write
@@ -38,11 +38,11 @@ jobs:
             url: https://hono-telescope.ilkerbalcilar.com
             environment: production
             ci-result: ${{ needs.ci.result }}
+            infisical-deploy-identity-id: 752578a6-74bb-48ac-916d-8ff9e2dffb74
+            infisical-deploy-project-slug: droplet-deploy-ci-ow-oz
             version: ${{ inputs.version }}
             file: examples/basic/Dockerfile
         secrets:
-            DO_HOST: ${{ secrets.DO_HOST }}
-            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
 
     smoke:
@@ -50,7 +50,7 @@ jobs:
         if: ${{ needs.deploy.result == 'success' }}
         permissions:
             contents: read
-        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@793904d7e12d288c3a732c0cf83db63e69351667 # v8.8.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/playwright-smoke.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
         with:
             base-urls: https://hono-telescope.ilkerbalcilar.com
             wait-for-url: 60
