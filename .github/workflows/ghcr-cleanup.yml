@@ -15,4 +15,4 @@ jobs:
     cleanup:
         permissions:
             packages: write
-        uses: Jubstaaa/deploy-actions/.github/workflows/ghcr-cleanup.yml@793904d7e12d288c3a732c0cf83db63e69351667 # v8.8.1
+        uses: Jubstaaa/deploy-actions/.github/workflows/ghcr-cleanup.yml@1f3df5c59c91451c197cf74ef5adbbb132a68f4a # v8.9.0
