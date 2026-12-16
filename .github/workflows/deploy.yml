@@ -38,11 +38,11 @@ jobs:
             url: https://hono-telescope.ilkerbalcilar.com
             environment: production
             ci-result: ${{ needs.ci.result }}
+            infisical-deploy-identity-id: 752578a6-74bb-48ac-916d-8ff9e2dffb74
+            infisical-deploy-project-slug: droplet-deploy-ci-ow-oz
             version: ${{ inputs.version }}
             file: examples/basic/Dockerfile
         secrets:
-            DO_HOST: ${{ secrets.DO_HOST }}
-            DO_KNOWN_HOSTS: ${{ secrets.DO_KNOWN_HOSTS }}
             KAMAL_SSH_KEY: ${{ secrets.KAMAL_SSH_KEY }}
 
     smoke:
