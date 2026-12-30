@@ -1,5 +1,5 @@
 remotes:
     - git_url: https://github.com/Jubstaaa/configs
-      ref: v5.4.0
+      ref: v5.4.1
       configs:
           - lefthook/default.yml
